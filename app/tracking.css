@@ -1,0 +1,53 @@
+﻿.tracker {
+  max-width: 630px;
+  margin: 24px 0 40px;
+  padding: clamp(20px, 4vw, 36px);
+}
+.tracker p {
+  margin: 0;
+  color: var(--soft);
+}
+.tracker form {
+  margin-top: 22px;
+}
+.tracker [name="application"] {
+  text-transform: uppercase;
+}
+.tracker [role="alert"],
+.tracker [data-outcome="Ditolak"] {
+  color: #ba1520;
+}
+.tracker h2 {
+  margin: 8px 0 14px;
+  font-size: 30px;
+}
+.tracker [data-outcome="Diterima"] {
+  color: #087856;
+}
+.tracker h3 {
+  font-size: 18px;
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding: 22px 0 12px;
+}
+.tracker li,
+.tracker .appointment {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+.tracker li svg {
+  color: #785613;
+  width: 20px;
+  flex: none;
+}
+.tracker time {
+  display: block;
+  font-size: 13px;
+  color: var(--soft);
+}
+.tracker .plain {
+  margin-top: 18px;
+  color: var(--red);
+}

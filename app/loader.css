@@ -1,0 +1,137 @@
+.eraProgress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2000;
+  height: 3px;
+  overflow: hidden;
+  background: #f8e6e6;
+  pointer-events: none;
+}
+.eraProgress::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 50%;
+  background: linear-gradient(90deg, var(--red) 15%, #f7ac24 75%, #2557a5);
+  border-radius: inherit;
+  animation: eraSlide 1.2s ease-in-out infinite;
+}
+.eraLoadingPage,
+.eraTransition {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+}
+.eraTransition {
+  position: fixed;
+  inset: 0;
+  z-index: 1999;
+  background: #ffffffef;
+  pointer-events: none;
+  animation: eraReveal 160ms 450ms both;
+}
+.eraLoader {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 21px;
+  letter-spacing: -0.05em;
+  animation: eraReveal 150ms 100ms both;
+}
+.eraLoader .eraProgress {
+  position: static;
+  width: 128px;
+  border-radius: 4px;
+  margin-top: 16px;
+}
+.eraTransition .eraProgress {
+  display: none;
+}
+.eraSpinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: eraSpin 0.75s linear infinite;
+}
+@keyframes eraSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+@keyframes eraSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes eraReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eraOpening .eraLoader {
+    animation: none;
+  }
+  .eraLoader,
+  .eraTransition {
+    animation-duration: 0s;
+  }
+  .eraProgress::before,
+  .eraSpinner {
+    animation: none;
+  }
+  .eraProgress::before {
+    width: 100%;
+  }
+}
+.eraOpening {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 2100;
+  background: white;
+  animation: eraDismiss 180ms 3s forwards;
+}
+.eraOpening[data-state="ready"] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms;
+}
+.eraOpening .eraLoader {
+  animation: eraArrive 350ms ease-out both;
+}
+.eraOpening .eraLoader img {
+  width: 84px;
+  height: 84px;
+}
+.eraOpening .eraProgress {
+  width: 150px;
+  height: 4px;
+}
+@keyframes eraArrive {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes eraDismiss {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

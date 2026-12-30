@@ -1,0 +1,341 @@
+﻿.jobPage {
+  max-width: 1140px;
+  padding-top: 28px;
+}
+.jobPage .back {
+  margin: 0 0 20px;
+  min-height: 32px;
+}
+.jobIntro {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  background: var(--warm);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.jobIntro > div {
+  padding: clamp(26px, 3.4vw, 50px);
+}
+.jobPage p {
+  margin: 0;
+}
+.jobIntro > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  contain: size;
+  align-self: center;
+}
+.jobIntro p {
+  font-size: 14px;
+  color: #915c08;
+  font-weight: 700;
+}
+.jobIntro h1 {
+  margin: 8px 0 21px;
+  font-size: clamp(36px, 4.5vw, 62px);
+  letter-spacing: -0.05em;
+}
+.jobFacts,
+.jobAction,
+.jobFacts span,
+.jobAction > span,
+.jobDescription li,
+.applicationFile,
+.applicationConsent,
+.technicianSkills {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.jobFacts,
+.jobAction,
+.technicianSkills {
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+.jobFacts {
+  font-size: 14px;
+  font-weight: 650;
+}
+.jobFacts svg,
+.jobAction > span svg {
+  width: 17px;
+  height: 17px;
+  color: var(--red);
+  flex: none;
+}
+.jobAction {
+  margin-top: 32px;
+  gap: 16px 24px;
+}
+.jobAction > span {
+  font-size: 13px;
+  color: var(--soft);
+}
+.jobAction time {
+  display: block;
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 14px;
+}
+.jobColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.23fr);
+  align-items: start;
+  gap: clamp(32px, 5vw, 84px);
+  margin-top: 44px;
+}
+.jobDescription section {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.jobDescription section:first-child {
+  padding-top: 0;
+}
+.jobDescription section:last-child {
+  border: 0;
+}
+.jobColumns h2 {
+  font-size: clamp(21px, 2vw, 26px);
+  margin: 0 0 12px;
+  letter-spacing: -0.03em;
+}
+.jobDescription :is(li, p) {
+  color: #41434a;
+  line-height: 1.7;
+}
+.jobDescription li {
+  align-items: flex-start;
+}
+.jobDescription li + li {
+  margin-top: 6px;
+}
+.jobDescription li svg {
+  margin-top: 6px;
+  color: var(--red);
+  flex: none;
+}
+.jobPage #form {
+  margin: 0;
+  scroll-margin-top: 16px;
+  padding: clamp(20px, 2.5vw, 36px);
+  min-width: 0;
+  box-shadow: 0 8px 32px #24273107;
+}
+.jobPage form {
+  gap: 22px;
+}
+.jobPage fieldset,
+.jobPage label {
+  min-width: 0;
+}
+.jobPage fieldset {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.jobPage legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 15px;
+  font-weight: 750;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.applicationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  clear: both;
+}
+.fullField {
+  grid-column: 1/-1;
+}
+.applicationIntro h2 {
+  margin-bottom: 6px;
+}
+.applicationIntro p,
+.applicationSuccess p {
+  color: var(--soft);
+  font-size: 14px;
+}
+.jobPage label {
+  display: block;
+  font-size: 14px;
+}
+.jobPage form :is(input:not([type="checkbox"]), textarea) {
+  border-radius: 10px;
+  min-height: 46px;
+  padding: 10px 12px;
+  max-width: 100%;
+  border-color: #dcdde1;
+}
+.jobPage input[type="date"] {
+  appearance: none;
+}
+.jobPage :is(input, textarea)::placeholder {
+  font-size: 14px;
+  color: #747782;
+}
+.jobPage :is(input, textarea):focus-visible,
+.jobPage .applicationFile:focus-within {
+  outline: 2px solid #da202823;
+  outline-offset: 2px;
+  border-color: var(--red);
+}
+.jobPage .applicationFile {
+  display: flex;
+  position: relative;
+  clear: both;
+  gap: 13px;
+  border: 1px solid #dcdde1;
+  border-radius: 12px;
+  padding: 13px 14px;
+}
+.applicationFile + .applicationFile {
+  margin-top: 10px;
+}
+.applicationFile:hover {
+  background: #fffbf7;
+  border-color: #dbb9b9;
+}
+.applicationFile svg {
+  color: #626771;
+  flex: none;
+}
+.applicationFile span span {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.applicationFile b {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--red);
+}
+.jobPage .applicationFile input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.jobPage .applicationConsent {
+  display: flex;
+  align-items: flex-start;
+  font-weight: 500;
+  gap: 12px;
+}
+.jobPage input[type="checkbox"] {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--red);
+  margin-top: 4px;
+}
+.applicationConsent .link {
+  color: var(--red);
+  font-weight: 650;
+}
+.applicationSuccess > svg {
+  color: #168056;
+  margin-bottom: 16px;
+}
+.applicationSuccess strong {
+  display: block;
+  margin: 12px 0 22px;
+  font-size: 22px;
+}
+@media (max-width: 1000px) {
+  .jobPage {
+    width: 92%;
+  }
+  .jobIntro {
+    grid-template-columns: 1.55fr 1fr;
+  }
+  .jobColumns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+@media (max-width: 800px) {
+  .jobPage {
+    width: 89%;
+    max-width: 640px;
+    padding-top: 16px;
+  }
+  .jobIntro {
+    display: block;
+    border-radius: 0;
+    background: none;
+  }
+  .jobIntro > div {
+    padding: 0;
+  }
+  .jobIntro > img {
+    display: none;
+  }
+  .jobIntro h1 {
+    margin: 6px 0 16px;
+  }
+  .jobFacts {
+    gap: 9px 16px;
+    font-size: 13px;
+  }
+  .jobFacts span {
+    gap: 6px;
+  }
+  .jobAction {
+    margin-top: 22px;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .jobAction time {
+    display: inline;
+    margin-left: 3px;
+    font-size: 13px;
+  }
+  .jobColumns {
+    display: block;
+    margin-top: 28px;
+  }
+  .jobDescription section {
+    padding: 19px 0;
+  }
+  .jobDescription :is(li, p) {
+    font-size: 15px;
+  }
+  .jobColumns h2 {
+    margin-bottom: 9px;
+  }
+  .jobPage #form {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 560px) {
+  .jobPage #form {
+    padding: 24px 0 12px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .applicationGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jobPage .applicationFile {
+    gap: 9px;
+    padding: 12px;
+  }
+  .jobPage {
+    padding-bottom: 78px;
+  }
+  .jobPage form {
+    gap: 18px;
+  }
+}
