@@ -350,12 +350,13 @@ try {
   assert.equal((await api(anon, "track", tracking)).status, "Baru");
   await api(anon, "track", { ...tracking, email: "other@era.local" }, 400);
   await api(anon, "track", { ...tracking, application: "LAM-00000000" }, 400);
-  await api(page, "application", {
+  const interviewResult = await api(page, "application", {
     id: a.id,
     status: "Interview",
     note: "Catatan rahasia",
     interview: "2030-01-10T09:30",
   });
+  assert.equal(interviewResult.emailSent, false);
   assert.equal((await api(page, "read")).apps[0].status, "Interview");
   const tracked = await api(anon, "track", tracking);
   assert.deepEqual(Object.keys(tracked).sort(), [
@@ -363,6 +364,7 @@ try {
     "interview",
     "position",
     "status",
+    "training",
   ]);
   assert.equal(tracked.interview, "2030-01-10T09:30");
   assert.deepEqual(
@@ -370,6 +372,39 @@ try {
     ["Baru", "Interview"],
   );
   assert(!JSON.stringify(tracked).includes("Catatan rahasia"));
+  const training = {
+    id: a.id,
+    status: "Training",
+    training: "2030-01-15T08:00",
+  };
+  assert.equal((await api(page, "application", training)).emailSent, false);
+  const trainingView = await api(anon, "track", tracking);
+  assert.equal(trainingView.interview, null);
+  assert.equal(trainingView.training, training.training);
+  assert.equal(trainingView.status, "Training");
+  assert.equal(
+    (await api(page, "application", { ...training, note: "Catatan staf" }))
+      .emailSent,
+    undefined,
+  );
+  assert.equal(
+    (
+      await api(page, "application", {
+        ...training,
+        training: "2030-01-15T10:00",
+      })
+    ).emailSent,
+    false,
+  );
+  await api(
+    page,
+    "application",
+    { ...training, training: "2030-02-31T10:00" },
+    400,
+  );
+  const afterChange = await api(anon, "track", tracking);
+  assert.equal(afterChange.training, "2030-01-15T10:00");
+  assert.equal(afterChange.history.length, 3);
   await client.goto(base + "/lacak-lamaran");
   await client.locator(".eraOpening").waitFor({ state: "detached" });
   for (const status of ["Diterima", "Ditolak"]) {
@@ -448,6 +483,20 @@ try {
   ]) {
     await page.click('button:text-is("' + tab + '")');
     await page.waitForSelector('h2:text-is("' + tab + '")');
+    if (tab === "Lamaran") {
+      await page.locator(".applicantRow summary").first().click();
+      const form = page.locator("form[data-action=application]").first();
+      for (const stage of ["Training", "Interview"]) {
+        await form.locator("select[name=status]").selectOption(stage);
+        await form
+          .locator("input[name=" + stage.toLowerCase() + "]")
+          .waitFor({ state: "visible" });
+        assert.equal(
+          await form.locator('input[type="datetime-local"]:visible').count(),
+          1,
+        );
+      }
+    }
   }
   await anon.close();
   const storageState = await page.context().storageState();

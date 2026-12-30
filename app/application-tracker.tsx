@@ -12,6 +12,7 @@ const descriptions: Record<string, string> = {
     "Anda memasuki tahap wawancara. Periksa informasi jadwal dari tim rekrutmen.",
   "Tes praktik":
     "Anda memasuki tahap tes praktik. Ikuti petunjuk dari tim rekrutmen.",
+  Training: "Anda memasuki tahap pelatihan. Ikuti petunjuk dari tim rekrutmen.",
   Diterima:
     "Selamat, Anda diterima untuk posisi ini. Hubungi tim rekrutmen untuk langkah berikutnya.",
   Ditolak:
@@ -22,6 +23,7 @@ type Result = {
   position: string;
   status: string;
   interview?: string;
+  training?: string;
   history: { time: number; status: string }[];
 };
 const date = (time: number) =>
@@ -37,6 +39,7 @@ export function ApplicationTracker() {
   const [busy, setBusy] = useState(false);
   if (result) {
     const final = ["Diterima", "Ditolak"].includes(result.status);
+    const schedule = result.training || result.interview;
     return (
       <article className="tracker" aria-live="polite">
         <p>{result.position}</p>
@@ -44,10 +47,10 @@ export function ApplicationTracker() {
           {result.status === "Baru" ? "Lamaran masuk" : result.status}
         </h2>
         <p>{descriptions[result.status]}</p>
-        {result.interview && (
+        {schedule && (
           <p className="appointment">
             <CalendarDays size={19} />
-            {date(Date.parse(result.interview + "+07:00"))}
+            {date(Date.parse(schedule + "+07:00"))}
           </p>
         )}
         <h3>Riwayat seleksi</h3>

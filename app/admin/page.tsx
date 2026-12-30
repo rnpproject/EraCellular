@@ -76,6 +76,47 @@ const labels: Row = {
   skills: "Keahlian",
   salary: "Gaji yang diharapkan",
 };
+function SelectionStage({ candidate }: { candidate: Row }) {
+  const [stage, setStage] = useState(candidate.status);
+  return (
+    <>
+      <label>
+        Tahap yang dilihat pelamar
+        <StaffSelect
+          name="status"
+          value={stage}
+          onChange={(e) => setStage(e.target.value)}
+        >
+          {pipeline.map((item) => (
+            <option key={item}>{item}</option>
+          ))}
+        </StaffSelect>
+      </label>
+      {(["Interview", "Training"] as const).map((item) => {
+        const name = item.toLowerCase();
+        return (
+          <label key={item} hidden={stage !== item}>
+            {item === "Interview" ? "Jadwal wawancara" : "Jadwal pelatihan"}{" "}
+            (WIB)
+            <input
+              name={name}
+              type="datetime-local"
+              defaultValue={candidate[name] || ""}
+              disabled={stage !== item}
+            />
+          </label>
+        );
+      })}
+      {(stage === "Interview" || stage === "Training") && (
+        <p style={{ gridColumn: "1 / -1" }}>
+          Perubahan tahap atau jadwal akan dikirim ke email pelamar saat
+          disimpan. Catatan internal tetap privat.
+        </p>
+      )}
+    </>
+  );
+}
+
 export default function Admin() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
@@ -131,7 +172,11 @@ export default function Admin() {
     read().catch(() => set({}));
   }, []);
   useEffect(() => {
-    if (msg !== "Perubahan tersimpan") return;
+    if (
+      msg !== "Perubahan tersimpan" &&
+      msg !== "Perubahan tersimpan. Email terkirim."
+    )
+      return;
     const timer = window.setTimeout(() => notify(""), 3200);
     return () => window.clearTimeout(timer);
   }, [msg]);
@@ -145,14 +190,20 @@ export default function Admin() {
     wait(true);
     notify("");
     try {
-      await post(action, f);
+      const result = await post(action, f);
       if (action === "logout") {
         location.reload();
         return;
       }
       await read();
       if (action !== "login") {
-        notify("Perubahan tersimpan");
+        notify(
+          result.emailSent === false
+            ? "Perubahan tersimpan. Email belum terkirim. Periksa konfigurasi SMTP."
+            : result.emailSent
+              ? "Perubahan tersimpan. Email terkirim."
+              : "Perubahan tersimpan",
+        );
         if (!f.get("id")) form.reset();
         refresh((x) => x + 1);
       }
@@ -948,13 +999,7 @@ export default function Admin() {
                 </div>
                 <form key={rev} data-action="application" onSubmit={submit}>
                   {hidden(a.id)}
-                  {field("status", "Tahap yang dilihat pelamar", a, pipeline)}
-                  {field(
-                    "interview",
-                    "Jadwal wawancara (WIB)",
-                    a,
-                    "datetime-local",
-                  )}
+                  <SelectionStage candidate={a} />
                   {field("note", "Catatan internal", a, "area")}
                   {button()}
                 </form>

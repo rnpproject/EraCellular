@@ -1,6 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
-import { sendApplicationCode } from "../../lib/application-mail";
+import {
+  sendApplicationCode,
+  sendStageUpdate,
+} from "../../lib/application-mail";
 import {
   randomBytes,
   randomUUID,
@@ -189,6 +192,7 @@ export async function POST(req: NextRequest) {
         status: a.status,
         history,
         interview: a.status === "Interview" ? a.interview || null : null,
+        training: a.status === "Training" ? a.training || null : null,
       });
     }
     if (action === "prepareUpload" || action === "apply") {
@@ -498,14 +502,56 @@ export async function POST(req: NextRequest) {
         const a = await get("job_applications", id),
           status = v("status");
         check(a && pipeline.includes(status));
+        const scheduleKey =
+          status === "Interview"
+            ? "interview"
+            : status === "Training"
+              ? "training"
+              : null;
+        const schedule = scheduleKey
+          ? f.has(scheduleKey)
+            ? v(scheduleKey)
+            : a[scheduleKey] || ""
+          : "";
+        if (schedule) {
+          const timestamp = Date.parse(schedule + "+07:00");
+          check(
+            /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(schedule) &&
+              Number.isFinite(timestamp) &&
+              new Date(timestamp + 25200000).toISOString().slice(0, 16) ===
+                schedule,
+            "Periksa tanggal dan waktu dalam WIB.",
+          );
+        }
+        const stageChanged = status !== a.status;
+        const scheduleChanged =
+          scheduleKey && schedule !== (a[scheduleKey] || "");
         await save("job_applications", {
           ...a,
-          ...fields("status note interview"),
-          changes: [...(a.changes || []), { by, time, status }],
+          status,
+          note: f.has("note") ? v("note") : a.note || "",
+          ...(scheduleKey ? { [scheduleKey]: schedule } : {}),
+          changes: stageChanged
+            ? [...(a.changes || []), { by, time, status }]
+            : a.changes || [],
           removeAfter:
             status === "Ditolak" ? a.removeAfter || now + 180 * 86400000 : null,
         });
-        break;
+        if (
+          (status === "Interview" || status === "Training") &&
+          (stageChanged || scheduleChanged)
+        ) {
+          const emailSent = await sendStageUpdate(
+            a.email,
+            a.position,
+            a.application,
+            status,
+            schedule,
+            !stageChanged,
+          );
+          return json({ emailSent });
+        }
+        return json();
       }
       case "file": {
         const a = await get("job_applications", id),

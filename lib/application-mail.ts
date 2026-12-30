@@ -13,6 +13,52 @@ export async function sendApplicationCode(
   position: string,
   code: string,
 ) {
+  return sendMail(email, "Kode lamaran Anda di Era Cellular", [
+    "Terima kasih telah melamar untuk posisi " +
+      position +
+      " di PT Era Corp Digital.",
+    "Lamaran Anda sudah kami terima. Simpan kode berikut untuk memantau proses seleksi.",
+    code,
+    "Konfirmasi ini merupakan bukti pendaftaran. Hasil seleksi tersedia di halaman pelacakan.",
+  ]);
+}
+
+export async function sendStageUpdate(
+  email: string,
+  position: string,
+  code: string,
+  stage: "Interview" | "Training",
+  schedule: string,
+  rescheduled: boolean,
+) {
+  const event = stage === "Interview" ? "wawancara" : "pelatihan";
+  const when =
+    schedule &&
+    new Date(schedule + "+07:00").toLocaleString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      dateStyle: "full",
+      timeStyle: "short",
+    });
+  return sendMail(
+    email,
+    (rescheduled ? "Perubahan jadwal " : "Undangan ") + event + " Era Cellular",
+    [
+      rescheduled
+        ? "Jadwal " + event + " untuk posisi " + position + " telah diperbarui."
+        : "Anda diundang mengikuti tahap " +
+          event +
+          " untuk posisi " +
+          position +
+          " di PT Era Corp Digital.",
+      when
+        ? "Jadwal " + event + " Anda pada " + when + " WIB."
+        : "Jadwal belum ditentukan. Silakan periksa kembali halaman pelacakan untuk informasi terbaru.",
+      "Kode lamaran Anda " + code,
+    ],
+  );
+}
+
+async function sendMail(email: string, subject: string, lines: string[]) {
   const {
     SMTP_HOST: host,
     SMTP_USER: user,
@@ -47,16 +93,12 @@ export async function sendApplicationCode(
     const result = await transport.sendMail({
       from: { name: "Rekrutmen Era Cellular", address: from },
       to: { name: "", address: email },
-      subject: "Kode lamaran Anda di Era Cellular",
+      subject,
       text: [
-        "Terima kasih telah melamar untuk posisi " +
-          position +
-          " di PT Era Corp Digital.",
-        "Lamaran Anda sudah kami terima. Simpan kode berikut untuk memantau proses seleksi.",
-        code,
+        ...lines,
         "Buka menu Lacak lamaran di situs Era Cellular dan masukkan kode tersebut bersama alamat email pendaftaran Anda.",
         ...(link ? [link] : []),
-        "Jaga kerahasiaan kode ini. Konfirmasi ini merupakan bukti pendaftaran. Hasil seleksi tersedia di halaman pelacakan.",
+        "Jaga kerahasiaan kode lamaran Anda.",
         "Tim Rekrutmen Era Cellular",
       ].join("\n\n"),
     });

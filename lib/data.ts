@@ -14,6 +14,7 @@ export const pipeline = [
   "Screening",
   "Interview",
   "Tes praktik",
+  "Training",
   "Diterima",
   "Ditolak",
   "Cadangan",

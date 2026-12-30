@@ -30,7 +30,9 @@ Deploy ulang setelah konfigurasi berubah. Jika APP_URL kosong, aplikasi memakai 
 
 Pelamar membuka **Karier → Lacak lamaran** di `/lacak-lamaran` dengan kode LAM dan email pendaftaran. Kode lama tetap didukung. Simpan kode setelah mengirim formulir. Kode dan email diperiksa melalui POST sehingga tidak dimasukkan ke URL.
 
-Di **Admin → Lamaran**, pilih pelamar, atur tahap seleksi dan simpan. Jadwal wawancara ditampilkan pada tahap Interview dalam WIB. Diterima dan Ditolak menunjukkan hasil seleksi. Catatan internal, nama staf, kontak, CV dan foto tidak tersedia di hasil pelacakan.
+Di **Admin → Lamaran**, pilih pelamar, atur tahap seleksi dan simpan. Saat pelamar masuk tahap **Interview** atau **Training**, sistem mengirim undangan melalui SMTP. Jadwal bersifat opsional dan menggunakan WIB. Pelamar dapat melihat jadwal tahap aktif di halaman pelacakan. Mengubah atau menghapus jadwal akan mengirim pemberitahuan baru. Menyimpan catatan saja tidak mengirim email.
+
+Jika pengiriman gagal, perubahan tetap tersimpan dan admin mendapat peringatan. Diterima dan Ditolak menunjukkan hasil seleksi. Catatan internal, nama staf, kontak, CV dan foto tidak tersedia di hasil pelacakan.
 
 Saat Supabase digunakan, server memvalidasi Turnstile dan menyiapkan dua URL unggahan bertanda tangan untuk jalur acak. Browser mengunggah langsung ke Storage. Server memeriksa ukuran dan format kedua file sebelum mencatat lamaran. Sesi pendaftaran berlaku 30 menit. [URL unggahan Supabase](https://supabase.com/docs/reference/javascript/storage-from-createsigneduploadurl) berlaku dua jam. Bila unggahan terputus, tinjau file privat tanpa referensi lamaran setelah masa berlaku berakhir sebelum membersihkan melalui Storage. Jangan membagikan URL unggahan atau log berisi token.
 
