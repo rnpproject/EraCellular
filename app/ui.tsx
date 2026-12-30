@@ -326,8 +326,9 @@ export function PublicForm({
         <CheckCircle2 />
         <h2>Lamaran berhasil dikirim</h2>
         <p>
-          Simpan kode ini. Gunakan bersama email pendaftaran untuk memeriksa
-          hasil seleksi.
+          {res.emailSent
+            ? "Kode lamaran telah dikirim ke email pendaftaran Anda. Periksa juga folder spam."
+            : "Kode belum terkirim melalui email. Simpan kode di bawah ini. Anda tidak perlu mengirim ulang lamaran."}
         </p>
         <strong>{res.application}</strong>
         <a className="plain" href="/lacak-lamaran">

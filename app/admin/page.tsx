@@ -338,8 +338,9 @@ export default function Admin() {
         <Search size={18} aria-hidden />
         <input
           type="search"
-          aria-label="Cari"
-          placeholder="Cari nama, nomor, kode…"
+          aria-label="Cari lamaran berdasarkan nama, nomor, atau kode"
+          placeholder="Cari…"
+          title="Cari berdasarkan nama, nomor WhatsApp, atau kode lamaran"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -849,6 +850,8 @@ export default function Admin() {
               </StaffSelect>
               <button
                 className="btn outline"
+                disabled={!applicants.length}
+                title="Unduh hasil pencarian sebagai CSV"
                 onClick={() =>
                   csv(
                     "lamaran",
@@ -856,9 +859,27 @@ export default function Admin() {
                   )
                 }
               >
-                <Download size={16} /> <span>Unduh</span> CSV (
-                {applicants.length})
+                <Download size={16} /> Unduh CSV
               </button>
+            </div>
+            <div className="applicantCount">
+              <span role="status">
+                {applicants.length === d.apps.length
+                  ? applicants.length
+                  : applicants.length + " dari " + d.apps.length}{" "}
+                lamaran
+              </span>
+              {(query || stage || job) && (
+                <button
+                  onClick={() => {
+                    search("");
+                    filter("");
+                    position("");
+                  }}
+                >
+                  Atur ulang filter
+                </button>
+              )}
             </div>
             {!applicants.length && (
               <article className="staffEmpty">
@@ -871,26 +892,45 @@ export default function Admin() {
               </article>
             )}
             {applicants.map((a: Row) => (
-              <details key={a.id}>
+              <details className="applicantRow" key={a.id}>
                 <summary>
-                  <span>
-                    {a.name}
-                    <span className="staffMeta">
-                      {a.position}, {a.status}
-                    </span>
+                  <span className="applicantIdentity">
+                    <strong>{a.name}</strong>
+                    <span>{a.position}</span>
                   </span>
-                  {a.removeAfter && a.removeAfter < Date.now()
-                    ? "Perlu dihapus"
-                    : ""}
+                  <time dateTime={new Date(a.time).toISOString()}>
+                    {new Date(a.time).toLocaleDateString("id-ID", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                      timeZone: "Asia/Jakarta",
+                    })}
+                  </time>
+                  <span className="applicantStage" data-status={a.status}>
+                    {a.status}
+                    {a.removeAfter && a.removeAfter < Date.now() ? (
+                      <span>Perlu dihapus</span>
+                    ) : null}
+                  </span>
                 </summary>
-                <p>
-                  {a.application}, {date(a.time)}
-                </p>
-                {Object.keys(labels).map((k) => (
-                  <div key={k}>
-                    <strong>{labels[k]}</strong> {a[k]}
+                <dl className="applicantInfo">
+                  <div>
+                    <dt>Kode lamaran</dt>
+                    <dd>{a.application}</dd>
                   </div>
-                ))}
+                  <div>
+                    <dt>Waktu pendaftaran</dt>
+                    <dd>{date(a.time)} WIB</dd>
+                  </div>
+                  {Object.keys(labels)
+                    .filter((k) => k !== "name" && a[k])
+                    .map((k) => (
+                      <div key={k}>
+                        <dt>{labels[k]}</dt>
+                        <dd>{a[k]}</dd>
+                      </div>
+                    ))}
+                </dl>
                 <div className="actions">
                   {["cv", "photo"].map(
                     (k) =>

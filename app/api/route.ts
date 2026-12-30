@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { sendApplicationCode } from "../../lib/application-mail";
 import {
   randomBytes,
   randomUUID,
@@ -199,7 +200,7 @@ export async function POST(req: NextRequest) {
       const data = fields(required + " salary", required);
       check(
         /^62\d{8,14}$/.test(phone) &&
-          /^\S+@\S+\.\S+$/.test(email) &&
+          /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) &&
           email.length <= 320 &&
           v("consent") === "on",
         "Periksa nomor WhatsApp, email, dan persetujuan Anda.",
@@ -333,7 +334,8 @@ export async function POST(req: NextRequest) {
         await drop("sessions", pendingId).catch(() =>
           console.error("Pembersihan sesi unggahan tertunda"),
         );
-      return json({ application });
+      const emailSent = await sendApplicationCode(email, j.title, application);
+      return json({ application, emailSent });
     }
     const session = await get("sessions", sid),
       user = session?.until > now && (await get("users", session.uid));

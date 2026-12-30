@@ -11,6 +11,21 @@ Situs Era Cellular menggunakan Next.js, Node.js 24, Supabase dan Cloudflare Turn
 5. Tambahkan hostname produksi ke pengaturan Turnstile. Pilih Deploy, buka Domains dan ikuti catatan DNS yang diberikan Vercel. Untuk domain bawaan, tambahkan juga hostname vercel.app yang spesifik ke widget. Pastikan HTTPS aktif. Deploy ulang jika variabel berubah. Uji sesuai bagian 8.
 6. Pembaruan main akan memicu deployment setelah integrasi GitHub aktif. Periksa log build dan uji URL produksi. Jika perlu, pilih deployment terakhir yang berfungsi di Vercel untuk rollback. Cadangan database dan Storage dikelola terpisah.
 
+## Email konfirmasi lamaran
+
+Tambahkan variabel berikut di **Settings → Environment Variables** untuk Production di Vercel, atau di file privat `.env.production` pada VPS. Untuk pengembangan gunakan `.env.local`. Jangan mengisi nilai rahasia di `.env.example` atau mengunggahnya ke GitHub.
+
+| Variabel | Nilai |
+| --- | --- |
+| `SMTP_HOST` | Host SMTP penyedia email |
+| `SMTP_PORT` | 587 untuk STARTTLS atau 465 untuk TLS langsung |
+| `SMTP_USER` | Nama pengguna SMTP |
+| `SMTP_PASS` | Sandi aplikasi atau kredensial SMTP khusus dari penyedia |
+| `SMTP_FROM` | Alamat pengirim terverifikasi tanpa nama tampilan |
+| `APP_URL` | URL HTTPS resmi situs untuk tautan pelacakan, misalnya `https://example.com` |
+
+Deploy ulang setelah konfigurasi berubah. Jika APP_URL kosong, aplikasi memakai VERCEL_PROJECT_PRODUCTION_URL bila tersedia. Tanpa URL, email tetap memuat petunjuk membuka menu Lacak lamaran. Periksa pengiriman dengan lamaran uji dan kotak masuk yang Anda kelola. Pastikan kode di email sama dengan kode di layar. SMTP yang belum disetel atau gagal tidak membatalkan pendaftaran. Mode demo dan tes otomatis tidak mengirim email ke pelamar.
+
 ## Pelacakan dan dokumen lamaran
 
 Pelamar membuka **Karier → Lacak lamaran** di `/lacak-lamaran` dengan kode LAM dan email pendaftaran. Kode lama tetap didukung. Simpan kode setelah mengirim formulir. Kode dan email diperiksa melalui POST sehingga tidak dimasukkan ke URL.
