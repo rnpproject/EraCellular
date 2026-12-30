@@ -34,6 +34,8 @@ Di **Admin → Lamaran**, pilih pelamar, atur tahap seleksi dan simpan. Saat pel
 
 Jika pengiriman gagal, perubahan tetap tersimpan dan admin mendapat peringatan. Diterima dan Ditolak menunjukkan hasil seleksi. Catatan internal, nama staf, kontak, CV dan foto tidak tersedia di hasil pelacakan.
 
+Admin dan Owner dapat membuka detail lamaran dan memilih **Hapus lamaran**. Periksa nama, posisi, dan kode sebelum memilih **Ya, hapus**. Tindakan ini menghapus lamaran, catatan, riwayat seleksi, CV, dan foto dari penyimpanan aktif. Pelacakan berhenti dan pelamar tidak menerima email penghapusan. Cadangan dan file yang sudah diunduh tidak ikut terhapus.
+
 Saat Supabase digunakan, server memvalidasi Turnstile dan menyiapkan dua URL unggahan bertanda tangan untuk jalur acak. Browser mengunggah langsung ke Storage. Server memeriksa ukuran dan format kedua file sebelum mencatat lamaran. Sesi pendaftaran berlaku 30 menit. [URL unggahan Supabase](https://supabase.com/docs/reference/javascript/storage-from-createsigneduploadurl) berlaku dua jam. Bila unggahan terputus, tinjau file privat tanpa referensi lamaran setelah masa berlaku berakhir sebelum membersihkan melalui Storage. Jangan membagikan URL unggahan atau log berisi token.
 
 ## Alternatif VPS

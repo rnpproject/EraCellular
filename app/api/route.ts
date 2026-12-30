@@ -11,7 +11,16 @@ import {
   timingSafeEqual,
   createHash,
 } from "node:crypto";
-import { cloud, rows, get, save, drop, findApplication } from "../../lib/store";
+import {
+  cloud,
+  rows,
+  get,
+  save,
+  drop,
+  findApplication,
+  deleteApplication,
+  updateApplication,
+} from "../../lib/store";
 import {
   Row,
   normalize,
@@ -498,7 +507,30 @@ export async function POST(req: NextRequest) {
         });
         break;
       }
+      case "deleteApplication": {
+        check(id, "Pilih lamaran yang akan dihapus.");
+        const a = await get("job_applications", id);
+        check(a && a.id === id, "Lamaran tidak ditemukan.");
+        const paths = [a.cv, a.photo].filter(Boolean);
+        check(
+          paths.every((path) =>
+            ["/cv.pdf", "/photo.png", "/photo.jpg"].some(
+              (suffix) => path === id + suffix,
+            ),
+          ),
+          "Lokasi dokumen lamaran tidak sesuai. Penghapusan dibatalkan.",
+        );
+        try {
+          await deleteApplication(id, paths);
+        } catch {
+          throw new Invalid(
+            "Penghapusan belum selesai. Periksa penyimpanan dan coba lagi.",
+          );
+        }
+        break;
+      }
       case "application": {
+        check(id);
         const a = await get("job_applications", id),
           status = v("status");
         check(a && pipeline.includes(status));
@@ -526,17 +558,22 @@ export async function POST(req: NextRequest) {
         const stageChanged = status !== a.status;
         const scheduleChanged =
           scheduleKey && schedule !== (a[scheduleKey] || "");
-        await save("job_applications", {
-          ...a,
-          status,
-          note: f.has("note") ? v("note") : a.note || "",
-          ...(scheduleKey ? { [scheduleKey]: schedule } : {}),
-          changes: stageChanged
-            ? [...(a.changes || []), { by, time, status }]
-            : a.changes || [],
-          removeAfter:
-            status === "Ditolak" ? a.removeAfter || now + 180 * 86400000 : null,
-        });
+        check(
+          await updateApplication({
+            ...a,
+            status,
+            note: f.has("note") ? v("note") : a.note || "",
+            ...(scheduleKey ? { [scheduleKey]: schedule } : {}),
+            changes: stageChanged
+              ? [...(a.changes || []), { by, time, status }]
+              : a.changes || [],
+            removeAfter:
+              status === "Ditolak"
+                ? a.removeAfter || now + 180 * 86400000
+                : null,
+          }),
+          "Lamaran tidak ditemukan.",
+        );
         if (
           (status === "Interview" || status === "Training") &&
           (stageChanged || scheduleChanged)

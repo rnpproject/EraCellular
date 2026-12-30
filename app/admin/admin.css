@@ -1087,6 +1087,54 @@
 .staffApplicants .btn svg {
   width: 17px;
 }
+.removeApplicant {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #b91c1c;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 42px;
+  margin-top: 12px;
+}
+.removeApplicant:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.deleteApplication {
+  width: min(410px, calc(100vw - 32px));
+  margin: auto;
+  border: 0;
+  border-radius: 18px;
+  padding: clamp(18px, 5vw, 26px);
+  color: #182132;
+  box-shadow: 0 22px 70px #10182830;
+  overflow-wrap: anywhere;
+}
+.deleteApplication::backdrop {
+  background: rgb(15 23 42 / 46%);
+}
+.deleteApplication p {
+  margin: 14px 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.deleteIdentity strong {
+  color: #182132;
+  font-size: 16px;
+}
+.admin .deleteApplication form {
+  display: flex;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+}
+.admin .deleteApplication .btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px;
+}
 .applicantCount {
   display: flex;
   align-items: center;

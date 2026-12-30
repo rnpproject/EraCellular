@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   LockKeyhole,
+  Trash2,
   Mail,
 } from "lucide-react";
 import {
@@ -141,6 +142,13 @@ export default function Admin() {
     menuToggle.current?.focus({ preventScroll: true });
   }
   const [downloading, setDownloading] = useState(false);
+  const deleteDialog = useRef<HTMLDialogElement>(null);
+  const [selectedApplication, setSelectedApplication] = useState<Row | null>(
+    null,
+  );
+  useEffect(() => {
+    if (selectedApplication) deleteDialog.current?.showModal();
+  }, [selectedApplication]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [employee, selectEmployee] = useState(""),
@@ -174,6 +182,7 @@ export default function Admin() {
   useEffect(() => {
     if (
       msg !== "Perubahan tersimpan" &&
+      msg !== "Lamaran berhasil dihapus" &&
       msg !== "Perubahan tersimpan. Email terkirim."
     )
       return;
@@ -187,6 +196,7 @@ export default function Admin() {
       action = form.dataset.action!,
       f = new FormData(form);
     form.setAttribute("aria-busy", "true");
+    if (action === "deleteApplication") deleteDialog.current?.close();
     wait(true);
     notify("");
     try {
@@ -196,6 +206,10 @@ export default function Admin() {
         return;
       }
       await read();
+      if (action === "deleteApplication") {
+        notify("Lamaran berhasil dihapus");
+        return;
+      }
       if (action !== "login") {
         notify(
           result.emailSent === false
@@ -942,6 +956,43 @@ export default function Admin() {
                 </h3>
               </article>
             )}
+            <dialog
+              ref={deleteDialog}
+              className="deleteApplication"
+              aria-labelledby="deleteTitle"
+              aria-describedby="deleteDescription"
+              onClose={() => setSelectedApplication(null)}
+            >
+              <h3 id="deleteTitle">Hapus lamaran?</h3>
+              {selectedApplication && (
+                <>
+                  <p className="deleteIdentity">
+                    <strong>{selectedApplication.name}</strong>
+                    <br />
+                    {selectedApplication.position}
+                    <br />
+                    {selectedApplication.application}
+                  </p>
+                  <p id="deleteDescription">
+                    Data pelamar, CV, foto, dan riwayat seleksi akan dihapus
+                    permanen. Kode lamaran tidak bisa digunakan lagi.
+                  </p>
+                  <form data-action="deleteApplication" onSubmit={submit}>
+                    {hidden(selectedApplication.id)}
+                    <button
+                      className="btn outline"
+                      type="button"
+                      onClick={() => deleteDialog.current?.close()}
+                    >
+                      Batal
+                    </button>
+                    <button className="btn" disabled={busy} type="submit">
+                      Ya, hapus
+                    </button>
+                  </form>
+                </>
+              )}
+            </dialog>
             {applicants.map((a: Row) => (
               <details className="applicantRow" key={a.id}>
                 <summary>
@@ -1008,6 +1059,16 @@ export default function Admin() {
                     {date(x.time)}, {x.by}, {x.status}
                   </p>
                 ))}
+                <button
+                  className="removeApplicant"
+                  type="button"
+                  disabled={busy || downloading}
+                  onClick={() => {
+                    setSelectedApplication(a);
+                  }}
+                >
+                  <Trash2 size={16} aria-hidden /> Hapus lamaran
+                </button>
               </details>
             ))}
           </>

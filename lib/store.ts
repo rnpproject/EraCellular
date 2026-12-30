@@ -95,6 +95,43 @@ export async function drop(t: string, k: string) {
   else local().prepare("delete from entries where t=? and k=?").run(t, k);
 }
 
+export async function updateApplication(v: Row) {
+  if (cloud)
+    return !!result(
+      await cloud
+        .from("job_applications")
+        .update({ v })
+        .eq("k", v.id)
+        .select("k")
+        .maybeSingle(),
+    );
+  return (
+    local()
+      .prepare("update entries set v=? where t='job_applications' and k=?")
+      .run(JSON.stringify(v), v.id).changes === 1
+  );
+}
+
+export async function deleteApplication(id: string, paths: string[]) {
+  if (cloud) {
+    if (paths.length)
+      result(await cloud.storage.from("applications").remove(paths));
+    await drop("job_applications", id);
+    return;
+  }
+  const db = local();
+  db.exec("begin immediate");
+  try {
+    const remove = db.prepare("delete from entries where t=? and k=?");
+    for (const path of paths) remove.run("files", path);
+    remove.run("job_applications", id);
+    db.exec("commit");
+  } catch (error) {
+    db.exec("rollback");
+    throw error;
+  }
+}
+
 export async function publicData() {
   const [jobs, items, reviews, branches] = await Promise.all(
     ["job_openings", "products", "reviews", "branches"].map((t) => rows(t)),

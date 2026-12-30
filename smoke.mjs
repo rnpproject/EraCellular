@@ -496,6 +496,33 @@ try {
           1,
         );
       }
+      await api(anon, "deleteApplication", { id: a.id }, 401);
+      await api(page, "deleteApplication", {}, 400);
+      const remove = page.getByRole("button", { name: "Hapus lamaran" });
+      await remove.click();
+      const dialog = page.getByRole("dialog", { name: "Hapus lamaran?" });
+      await dialog.getByText(a.application, { exact: false }).first().waitFor();
+      await dialog.getByRole("button", { name: "Batal" }).click();
+      assert.equal((await api(page, "read")).apps.length, 1);
+      await remove.click();
+      await dialog.getByRole("button", { name: "Ya, hapus" }).click();
+      await page.getByText("Belum ada lamaran").waitFor();
+      await api(anon, "track", tracking, 400);
+      await api(page, "file", { id: a.id }, 400);
+      await api(page, "deleteApplication", { id: a.id }, 400);
+      const store = new DatabaseSync(db);
+      try {
+        assert.equal(
+          store
+            .prepare(
+              "select count(*) as total from entries where t='files' and k in (?,?)",
+            )
+            .get(a.cv, a.photo).total,
+          0,
+        );
+      } finally {
+        store.close();
+      }
     }
   }
   await anon.close();
