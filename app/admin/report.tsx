@@ -19,7 +19,7 @@ export function csv(name: string, list: Row[]) {
       [
         "\ufeff" +
           [keys, ...list.map((r) => keys.map((k) => r[k]))]
-            .map((r) => r.map(value).join(";"))
+            .map((r) => r.map(value).join(","))
             .join("\r\n"),
       ],
       { type: "text/csv;charset=utf-8" },
@@ -68,6 +68,5 @@ export function applicationRows(apps: Row[]) {
     "Kode lamaran": clean(a.application),
     Keahlian: clean(a.skills),
     "Pengalaman kerja": clean(a.experience),
-    "Catatan internal": clean(a.note),
   }));
 }

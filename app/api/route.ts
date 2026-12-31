@@ -568,12 +568,32 @@ export async function POST(req: NextRequest) {
           );
         }
         const stageChanged = status !== a.status;
+        const previousMessage = a.emailMessage || "";
+        const emailMessage = !sendsStageEmail(status)
+          ? ""
+          : f.has("emailMessage")
+            ? String(f.get("emailMessage") || "")
+                .replace(/\r\n?/g, "\n")
+                .trim()
+            : stageChanged
+              ? ""
+              : previousMessage;
+        check(
+          emailMessage.length <= 2000,
+          "Pesan untuk pelamar maksimal 2.000 karakter.",
+        );
+        const messageChanged = emailMessage !== previousMessage;
         const scheduleChanged =
           scheduleKey && schedule !== (a[scheduleKey] || "");
         if (action === "resendStage") {
-          if (stageChanged || scheduleChanged || !sendsStageEmail(status))
+          if (
+            stageChanged ||
+            scheduleChanged ||
+            messageChanged ||
+            !sendsStageEmail(status)
+          )
             throw new Invalid(
-              "Simpan perubahan tahap atau jadwal terlebih dahulu.",
+              "Simpan perubahan tahap, jadwal, atau pesan terlebih dahulu.",
             );
           await limit("resendStage" + id, 3);
           return json(
@@ -585,6 +605,7 @@ export async function POST(req: NextRequest) {
               status,
               schedule,
               false,
+              emailMessage,
             ),
           );
         }
@@ -592,7 +613,7 @@ export async function POST(req: NextRequest) {
           await updateApplication({
             ...a,
             status,
-            note: f.has("note") ? v("note") : a.note || "",
+            emailMessage,
             ...(scheduleKey ? { [scheduleKey]: schedule } : {}),
             changes: stageChanged
               ? [...(a.changes || []), { by, time, status }]
@@ -604,7 +625,10 @@ export async function POST(req: NextRequest) {
           }),
           "Lamaran tidak ditemukan.",
         );
-        if (sendsStageEmail(status) && (stageChanged || scheduleChanged)) {
+        if (
+          sendsStageEmail(status) &&
+          (stageChanged || scheduleChanged || messageChanged)
+        ) {
           return json(
             await sendStageUpdate(
               a.email,
@@ -613,7 +637,8 @@ export async function POST(req: NextRequest) {
               a.name,
               status,
               schedule,
-              !stageChanged,
+              !stageChanged && !!scheduleChanged,
+              emailMessage,
             ),
           );
         }

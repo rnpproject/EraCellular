@@ -471,6 +471,7 @@ try {
     id: a.id,
     status: "Interview",
     note: "Catatan rahasia",
+    emailMessage: "Bawa CV",
     interview: "2030-01-10T09:30",
   });
   assert.equal(interviewResult.emailSent, false);
@@ -489,12 +490,30 @@ try {
     ["Baru", "Interview"],
   );
   assert(!JSON.stringify(tracked).includes("Catatan rahasia"));
+  assert(!JSON.stringify(tracked).includes("Bawa CV"));
+  assert.equal((await api(page, "read")).apps[0].emailMessage, "Bawa CV");
+  await api(
+    page,
+    "application",
+    { id: a.id, status: "Interview", emailMessage: "a".repeat(2001) },
+    400,
+  );
   const training = {
     id: a.id,
     status: "Training",
     training: "2030-01-15T08:00",
   };
   assert.equal((await api(page, "application", training)).emailSent, false);
+  assert.equal((await api(page, "read")).apps[0].emailMessage, "");
+  assert.equal(
+    (
+      await api(page, "application", {
+        ...training,
+        emailMessage: "Lokasi baru",
+      })
+    ).emailSent,
+    false,
+  );
   const trainingView = await api(anon, "track", tracking);
   assert.equal(trainingView.interview, null);
   assert.equal(trainingView.training, training.training);
@@ -620,7 +639,10 @@ try {
         .trim()
         .split("\r\n");
       assert.equal(rows.length, 2);
-      assert.match(rows[0], /^"No";"Nama pelamar";"Posisi";"Status seleksi"/);
+      assert.match(rows[0], /^"No","Nama pelamar","Posisi","Status seleksi"/);
+      assert.equal(rows[0].split('","').length, 16);
+      assert.equal(rows[1].split('","').length, 16);
+      assert(!rows[0].includes("Catatan internal"));
       assert(
         !/photo|foto|removeAfter|consent|\.pdf|\.png|\.jpg/i.test(
           rows.join(" "),
@@ -643,6 +665,8 @@ try {
         );
       }
       const form = page.locator("form[data-action=application]").first();
+      const message = form.locator("[name=emailMessage]");
+      assert.equal(await message.count(), 0);
       const picker = form.getByRole("combobox", {
         name: "Tahap yang dilihat pelamar",
       });
@@ -670,6 +694,8 @@ try {
         const bounds = await form.getByRole("listbox").boundingBox();
         assert(bounds.y >= 0 && bounds.y + bounds.height <= 650);
         await form.getByRole("option", { name: stage, exact: true }).click();
+        assert.equal(await message.inputValue(), "");
+        await message.fill("Pesan " + stage);
         await form
           .locator("input[name=" + stage.toLowerCase() + "]")
           .waitFor({ state: "visible" });
@@ -680,18 +706,22 @@ try {
       }
       await picker.click();
       await form.getByRole("option", { name: "Ditolak" }).click();
+      assert.equal(await message.inputValue(), "");
+      await message.fill("Terima kasih.\nSalam.");
       const reject = form.getByRole("button", {
         name: "Tolak lamaran",
         exact: true,
       });
       await reject.click();
       const confirmation = page.getByRole("dialog", { name: "Tolak lamaran?" });
+      await confirmation.getByText(/Terima kasih/).waitFor();
       await confirmation.getByRole("button", { name: "Batal" }).click();
       assert.equal((await api(page, "read")).apps[0].status, "Screening");
       await reject.click();
       await confirmation.getByRole("button", { name: "Ya, tolak" }).click();
       const retry = page.getByRole("button", { name: "Kirim ulang email" });
       await retry.waitFor();
+      assert.equal(await message.inputValue(), "Terima kasih.\nSalam.");
       assert.equal((await api(page, "read")).apps[0].status, "Ditolak");
       await api(anon, "resendStage", { id: a.id, status: "Ditolak" }, 401);
       await api(page, "resendStage", { id: a.id, status: "Diterima" }, 400);

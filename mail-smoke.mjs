@@ -45,6 +45,14 @@ for (const [stage, content, scheduled] of [
     assert(body.includes(content));
     assert.equal(body.includes("WIB"), scheduled);
   }
+  const custom = "Halo <Dina> & tim\nSilakan bawa berkas.";
+  await sendStageUpdate(...recipient, stage, "2030-05-10T09:30", false, custom);
+  const edited = messages.at(-1);
+  assert(edited.text.includes(custom + "\n\nHormat kami,"));
+  assert(
+    edited.html.includes("Halo &lt;Dina&gt; &amp; tim<br>Silakan bawa berkas."),
+  );
+  assert(!msg.text.includes(custom));
 }
 for (const msg of messages) {
   assert.equal(msg.to.address, recipient[0]);

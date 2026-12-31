@@ -34,6 +34,7 @@ export async function sendStageUpdate(
   stage: "Interview" | "Training" | "Diterima" | "Ditolak",
   schedule: string,
   rescheduled: boolean,
+  emailMessage = "",
 ) {
   if (stage === "Diterima" || stage === "Ditolak") {
     return sendMail(
@@ -48,6 +49,8 @@ export async function sendStageUpdate(
         : "Terima kasih telah melamar untuk posisi " +
             position +
             " di Era Cellular. Setelah meninjau lamaran Anda, kami memutuskan untuk tidak melanjutkan proses seleksi Anda untuk posisi ini.\n\nKami menghargai waktu yang Anda luangkan dan mendoakan yang terbaik untuk perjalanan karier Anda.",
+      undefined,
+      emailMessage,
     );
   }
   const event = stage === "Interview" ? "wawancara" : "pelatihan";
@@ -77,6 +80,7 @@ export async function sendStageUpdate(
     when
       ? when + " WIB"
       : "Jadwal belum ditentukan. Silakan periksa kembali halaman pelacakan untuk informasi terbaru.",
+    emailMessage,
   );
 }
 
@@ -99,6 +103,7 @@ async function sendMail(
   title: string,
   message: string,
   schedule?: string,
+  emailMessage = "",
 ) {
   if (process.env.ERA_TEST_DB === "1" || process.env.ERA_DEMO === "1")
     return {
@@ -157,6 +162,7 @@ async function sendMail(
     .map((p) => "<p>" + escapeHtml(p) + "</p>")
     .join("")}
   ${schedule ? `<p><strong>${escapeHtml(schedule)}</strong></p>` : ""}
+  ${emailMessage ? `<p>${escapeHtml(emailMessage).replaceAll("\n", "<br>")}</p>` : ""}
   <p style="margin-top:24px">Hormat kami,<br><strong>Tim Rekrutmen Era Cellular</strong><br>PT Era Corp Digital</p>
   <p style="margin-top:24px">
     Kode lamaran <strong>${escapeHtml(code)}</strong><br>
@@ -172,6 +178,7 @@ async function sendMail(
           greeting,
           message,
           ...(schedule ? [schedule] : []),
+          ...(emailMessage ? [emailMessage] : []),
           "Hormat kami,\nTim Rekrutmen Era Cellular\nPT Era Corp Digital",
           "Kode lamaran " + code,
           tracking,

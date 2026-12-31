@@ -34,7 +34,7 @@ Di **Admin → Lamaran**, pilih pelamar, atur tahap seleksi dan simpan. Saat pel
 
 Tahap **Diterima** dan **Ditolak** juga mengirim hasil seleksi. Konfirmasikan penolakan di dialog terlebih dahulu. Jika SMTP gagal, tahap tetap tersimpan. Periksa pesan di admin dan gunakan **Kirim ulang email** pada tahap tersimpan setelah masalah teratasi. Batas kirim ulang adalah tiga kali per lamaran dalam sepuluh menit. Penerimaan oleh server SMTP belum menjamin email masuk ke kotak masuk pelamar.
 
-Jika pengiriman gagal, perubahan tetap tersimpan dan admin mendapat peringatan. Diterima dan Ditolak menunjukkan hasil seleksi. Catatan internal, nama staf, kontak, CV dan foto tidak tersedia di hasil pelacakan.
+Pada empat tahap tersebut, admin dapat mengisi **Pesan untuk pelamar** hingga 2.000 karakter. Pesan muncul sebelum tanda tangan di email. Mengubah pesan saja lalu memilih **Simpan dan kirim email** juga mengirim pemberitahuan. Kirim ulang memakai pesan yang tersimpan untuk tahap aktif. Saat beralih ke tahap baru, kolom pesan mulai kosong. Pesan dan catatan internal lama tidak muncul di pelacakan atau ekspor CSV.
 
 Admin dan Owner dapat membuka detail lamaran dan memilih **Hapus lamaran**. Periksa nama, posisi, dan kode sebelum memilih **Ya, hapus**. Tindakan ini menghapus lamaran, catatan, riwayat seleksi, CV, dan foto dari penyimpanan aktif. Pelacakan berhenti dan pelamar tidak menerima email penghapusan. Cadangan dan file yang sudah diunduh tidak ikut terhapus.
 

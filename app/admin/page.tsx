@@ -82,14 +82,27 @@ const labels: Row = {
 };
 function SelectionStage({
   candidate,
-  children,
   busy,
 }: {
   candidate: Row;
-  children: React.ReactNode;
   busy: boolean;
 }) {
   const [stage, setStage] = useState(candidate.status);
+  const [messages, setMessages] = useState<Record<string, string>>({
+    [candidate.status]: candidate.emailMessage || "",
+  });
+  const [schedules, setSchedules] = useState<Record<string, string>>({
+    interview: candidate.interview || "",
+    training: candidate.training || "",
+  });
+  const message = messages[stage] || "";
+  const scheduleKey = stage.toLowerCase();
+  const canResend =
+    sendsStageEmail(stage) &&
+    stage === candidate.status &&
+    message.trim() === (candidate.emailMessage || "") &&
+    (!(scheduleKey in schedules) ||
+      schedules[scheduleKey] === (candidate[scheduleKey] || ""));
   return (
     <>
       <StaffPicker
@@ -109,31 +122,50 @@ function SelectionStage({
             <input
               name={name}
               type="datetime-local"
-              defaultValue={candidate[name] || ""}
+              value={schedules[name]}
+              onChange={(e) =>
+                setSchedules({ ...schedules, [name]: e.target.value })
+              }
               disabled={stage !== item}
             />
           </label>
         );
       })}
       {sendsStageEmail(stage) && (
-        <p style={{ gridColumn: "1 / -1" }}>
-          {stage === "Interview" || stage === "Training"
-            ? "Perubahan tahap atau jadwal"
-            : "Perubahan hasil seleksi"}{" "}
-          akan dikirim ke email pelamar saat disimpan. Catatan internal tetap
-          privat.
-        </p>
+        <StaffField
+          title="Pesan untuk pelamar (opsional)"
+          help="Pesan ini ditambahkan ke email sebelum tanda tangan tim rekrutmen. Kosongkan untuk memakai isi standar."
+        >
+          <textarea
+            name="emailMessage"
+            rows={4}
+            maxLength={2000}
+            placeholder={
+              stage === "Interview" || stage === "Training"
+                ? "Contoh: Silakan bawa CV dan temui staf di lantai dua."
+                : "Tulis informasi tambahan untuk pelamar"
+            }
+            value={message}
+            disabled={busy}
+            onChange={(e) =>
+              setMessages({ ...messages, [stage]: e.target.value })
+            }
+          />
+        </StaffField>
       )}
-      {children}
-      <SaveButton
-        busy={busy}
-        label={
-          stage === "Ditolak" && candidate.status !== "Ditolak"
-            ? "Tolak lamaran"
-            : "Simpan"
-        }
-      />
-      {stage === candidate.status && sendsStageEmail(stage) && (
+      {!canResend && (
+        <SaveButton
+          busy={busy}
+          label={
+            stage === "Ditolak" && candidate.status !== "Ditolak"
+              ? "Tolak lamaran"
+              : sendsStageEmail(stage)
+                ? "Simpan dan kirim email"
+                : "Simpan"
+          }
+        />
+      )}
+      {canResend && (
         <button
           type="submit"
           name="resendStage"
@@ -158,6 +190,13 @@ function SelectionStage({
           <br />
           {candidate.application}
         </p>
+        {message.trim() && (
+          <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            <strong>Pesan untuk pelamar</strong>
+            <br />
+            {message.trim()}
+          </p>
+        )}
         <p>
           Pelamar akan menerima email hasil seleksi dan melihat status{" "}
           <strong>Ditolak</strong> di halaman pelacakan. Lamaran akan ditandai
@@ -1026,9 +1065,7 @@ export default function Admin() {
                 </div>
                 <form key={rev} data-action="application" onSubmit={submit}>
                   {hidden(a.id)}
-                  <SelectionStage candidate={a} busy={busy}>
-                    {field("note", "Catatan internal", a, "area")}
-                  </SelectionStage>
+                  <SelectionStage candidate={a} busy={busy} />
                 </form>
                 {a.changes?.map((x: Row) => (
                   <p key={x.time}>
