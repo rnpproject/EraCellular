@@ -1,3 +1,4 @@
+import { StaffPicker } from "./staff-picker";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import {
   ArrowRight,
@@ -58,6 +59,8 @@ function Editor({
   submit,
   close,
 }: Pick<Props, "tab" | "busy" | "submit"> & { row: Row; close: () => void }) {
+  const [type, setType] = useState(workType(row.type) || "Penuh waktu");
+  const [status, setStatus] = useState(row.status || "Tutup");
   const dialog = useRef<HTMLDialogElement>(null);
   const [promo, setPromo] = useState(row.promo || "");
   useEffect(() => {
@@ -206,17 +209,15 @@ function Editor({
               <div className="editorGrid">
                 {input("title", "Posisi", true)}
                 {input("location", "Penempatan", true)}
-                <StaffField title="Tipe kerja" required>
-                  <StaffSelect
-                    name="type"
-                    required
-                    defaultValue={workType(row.type) || "Penuh waktu"}
-                  >
-                    {["Penuh waktu", "Paruh waktu", "Magang"].map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </StaffSelect>
-                </StaffField>
+                <StaffPicker
+                  required
+                  name="type"
+                  label="Tipe kerja"
+                  value={type}
+                  onChange={setType}
+                  options={["Penuh waktu", "Paruh waktu", "Magang"]}
+                  disabled={busy}
+                />
                 {input("hours", "Jam kerja")}
               </div>
             </fieldset>
@@ -231,16 +232,15 @@ function Editor({
             <fieldset>
               <legend>Publikasi</legend>
               <div className="editorGrid">
-                <StaffField title="Status" required>
-                  <StaffSelect
-                    name="status"
-                    required
-                    defaultValue={row.status || "Tutup"}
-                  >
-                    <option>Tutup</option>
-                    <option>Aktif</option>
-                  </StaffSelect>
-                </StaffField>
+                <StaffPicker
+                  required
+                  name="status"
+                  label="Status"
+                  value={status}
+                  onChange={setStatus}
+                  options={["Tutup", "Aktif"]}
+                  disabled={busy}
+                />
                 {input("deadline", "Batas akhir lamaran", true)}
               </div>
             </fieldset>

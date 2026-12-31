@@ -312,6 +312,19 @@ try {
   await page.click('button:text-is("Lowongan")');
   await page.getByRole("button", { name: "Tambah lowongan" }).click();
   await editor.locator("[name=title]").fill("Batal");
+  for (const [name, label, choice] of [
+    ["type", "Tipe kerja", "Paruh waktu"],
+    ["status", "Status", "Aktif"],
+  ]) {
+    const picker = editor.getByRole("combobox", { name: label });
+    await picker.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await picker.click();
+    await editor.getByRole("option", { name: choice, exact: true }).click();
+    assert.equal(
+      await editor.locator("input[name=" + name + "]").inputValue(),
+      choice,
+    );
+  }
   await editor.getByRole("button", { name: "Batal" }).click();
   assert.equal((await api(page, "read")).jobs.length, 0);
   await client.reload();
@@ -623,8 +636,33 @@ try {
         );
       }
       const form = page.locator("form[data-action=application]").first();
+      const picker = form.getByRole("combobox", {
+        name: "Tahap yang dilihat pelamar",
+      });
+      await picker.click();
+      assert.equal(await form.getByRole("option").count(), 8);
+      await picker.press("End");
+      await picker.press("Escape");
+      assert.equal(
+        await form.locator("[name=status]").inputValue(),
+        "Screening",
+      );
+      await picker.press("ArrowDown");
+      await picker.press("ArrowDown");
+      await picker.press("Enter");
+      assert.equal(
+        await form.locator("[name=status]").inputValue(),
+        "Interview",
+      );
       for (const stage of ["Training", "Interview"]) {
-        await form.locator("select[name=status]").selectOption(stage);
+        await page.setViewportSize({
+          width: stage === "Training" ? 360 : 1280,
+          height: 650,
+        });
+        await picker.click();
+        const bounds = await form.getByRole("listbox").boundingBox();
+        assert(bounds.y >= 0 && bounds.y + bounds.height <= 650);
+        await form.getByRole("option", { name: stage, exact: true }).click();
         await form
           .locator("input[name=" + stage.toLowerCase() + "]")
           .waitFor({ state: "visible" });
@@ -633,7 +671,8 @@ try {
           1,
         );
       }
-      await form.locator("select[name=status]").selectOption("Ditolak");
+      await picker.click();
+      await form.getByRole("option", { name: "Ditolak" }).click();
       let asked = false;
       page.once("dialog", async (dialog) => {
         asked = dialog.message().includes("pelacakan");
@@ -704,8 +743,16 @@ try {
       mode === "reduce" ? "none" : "eraUnfold",
     );
     await page.locator(".burger").tap();
-    await page.locator(".locations").evaluate((el) => el.scrollIntoView());
-    await page.waitForTimeout(300);
+    // Let the responsive review carousel above the branches settle before scrolling.
+    await page.locator(".locations").evaluate(async (el) => {
+      await document.fonts.ready;
+      window.scrollBy(
+        0,
+        el.getBoundingClientRect().top - window.innerHeight / 2,
+      );
+    });
+    if (mode !== "reduce")
+      await page.locator(".locations.eraSectionIn").waitFor();
     assert.equal(
       await name(".locations"),
       mode === "reduce" ? "none" : "eraEnter",

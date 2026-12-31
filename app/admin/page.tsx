@@ -14,6 +14,7 @@ import { post, Logo } from "../ui";
 import { applicationRows, csv, download } from "./report";
 import "./admin.css";
 import { ApplicantPhoto } from "./applicant-photo";
+import { StaffPicker } from "./staff-picker";
 import {
   StaffSelect,
   Status,
@@ -84,18 +85,14 @@ function SelectionStage({
   const [stage, setStage] = useState(candidate.status);
   return (
     <>
-      <label>
-        Tahap yang dilihat pelamar
-        <StaffSelect
-          name="status"
-          value={stage}
-          onChange={(e) => setStage(e.target.value)}
-        >
-          {pipeline.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </StaffSelect>
-      </label>
+      <StaffPicker
+        label="Tahap yang dilihat pelamar"
+        options={pipeline}
+        name="status"
+        value={stage}
+        onChange={setStage}
+        disabled={busy}
+      />
       {(["Interview", "Training"] as const).map((item) => {
         const name = item.toLowerCase();
         return (

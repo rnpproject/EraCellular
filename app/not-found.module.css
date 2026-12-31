@@ -1,0 +1,100 @@
+﻿.page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  min-height: 100svh;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(84px, 10svh);
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 40%, #fff9ea, #fff 68%);
+}
+.page > :global(.logo) {
+  font-size: 18px;
+}
+.page > :global(.logo) img {
+  width: 52px;
+  margin: 0;
+}
+.content {
+  align-self: center;
+  padding-block: 32px;
+}
+.code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.075em;
+  font-size: clamp(86px, 26vw, 142px);
+  line-height: 1;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 32px;
+}
+.phone {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 0.57em;
+  height: 0.94em;
+  border-radius: 0.12em;
+  background: #fffdf8;
+  border: 0.038em solid currentColor;
+  box-shadow: 0.038em 0.045em #f2c94c;
+  rotate: 10deg;
+}
+.phone::before,
+.phone::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  border-radius: 10px;
+}
+.phone::before {
+  top: 0.035em;
+  width: 0.16em;
+  height: 0.04em;
+}
+.phone::after {
+  bottom: 0.04em;
+  width: 0.2em;
+  height: 0.02em;
+}
+.phone svg {
+  width: 0.29em;
+  height: 0.29em;
+  color: var(--red);
+  stroke-width: 2.3;
+}
+.content h1 {
+  font-size: clamp(26px, 6.7vw, 40px);
+  line-height: 1.2;
+  margin: 0;
+}
+.content p {
+  max-width: 39ch;
+  margin: 14px auto 16px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.content a {
+  min-height: 44px;
+  margin: 0;
+  color: #b30f16;
+  font-size: 14px;
+}
+.content a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(body:not(:has(> .eraOpening[data-state="loading"]))) .phone {
+    animation: settle 380ms ease-out;
+  }
+  @keyframes settle {
+    from {
+      rotate: -6deg;
+    }
+    70% {
+      rotate: 13deg;
+    }
+  }
+}
