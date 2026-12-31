@@ -181,12 +181,10 @@
     border-color 0.16s,
     box-shadow 0.16s;
 }
-.educationPicker,
 .salaryInput {
   position: relative;
   display: block;
 }
-.educationPicker svg,
 .salaryInput span {
   position: absolute;
   top: 50%;
@@ -194,58 +192,6 @@
   pointer-events: none;
   color: #535964;
   right: 14px;
-}
-.jobPage form .educationPicker select {
-  appearance: none;
-  padding-right: 40px;
-  cursor: pointer;
-}
-.educationPicker select:invalid {
-  color: #686e79;
-}
-.educationPicker option {
-  color: var(--ink);
-}
-@supports (appearance: base-select) {
-  .jobPage form .educationPicker select,
-  .educationPicker select::picker(select) {
-    appearance: base-select;
-  }
-  .educationPicker select::picker-icon,
-  .educationPicker option:disabled {
-    display: none;
-  }
-  .educationPicker select:open + svg {
-    transform: translateY(-50%) rotate(180deg);
-    color: var(--red);
-  }
-  .educationPicker select::picker(select) {
-    max-height: min(320px, 46dvh);
-    border: 1px solid #e2e4e8;
-    border-radius: 14px;
-    margin-block: 5px;
-    padding: 5px;
-    background: white;
-    box-shadow: 0 12px 30px #16223b1a;
-  }
-  .educationPicker option {
-    padding: 10px 12px;
-    border-radius: 9px;
-    font-size: 15px;
-    min-height: 42px;
-  }
-  .educationPicker option::checkmark {
-    order: 1;
-    margin-left: auto;
-  }
-  .educationPicker option:is(:hover, :focus-visible) {
-    background: #f4f5f7;
-  }
-  .educationPicker option:checked {
-    color: #bc1821;
-    background: #fff1f1;
-    font-weight: 700;
-  }
 }
 .experienceField {
   display: flex;
@@ -294,12 +240,7 @@
   font-size: 14px;
   color: #747782;
 }
-.jobPage :is(input, textarea, select):focus-visible,
-.jobPage .applicationFile:focus-within {
-  outline: 2px solid #da202823;
-  outline-offset: 2px;
-  border-color: var(--red);
-}
+
 .jobPage .applicationFile {
   display: flex;
   position: relative;

@@ -1,4 +1,5 @@
 "use client";
+import { Picker } from "./picker";
 import { useState, useEffect } from "react";
 import {
   Menu,
@@ -209,39 +210,29 @@ function EducationField() {
   const [level, setLevel] = useState("");
   return (
     <div className="fullField">
-      <label>
-        Pendidikan terakhir
-        <span className="educationPicker">
-          <select
-            name={level === "Lainnya" ? undefined : "education"}
-            required
-            value={level}
-            onChange={(e) => setLevel(e.target.value)}
-          >
-            <option value="" disabled>
-              Pilih jenjang pendidikan
-            </option>
-            {[
-              "SD",
-              "SMP",
-              "SMA",
-              "SMK",
-              "MA",
-              "D1",
-              "D2",
-              "D3",
-              "D4",
-              "S1",
-              "S2",
-              "S3",
-              "Lainnya",
-            ].map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-          </select>
-          <ChevronDown size={18} aria-hidden />
-        </span>
-      </label>
+      <Picker
+        name={level === "Lainnya" ? undefined : "education"}
+        label="Pendidikan terakhir"
+        required
+        value={level}
+        onChange={setLevel}
+        placeholder="Pilih jenjang pendidikan"
+        options={[
+          "SD",
+          "SMP",
+          "SMA",
+          "SMK",
+          "MA",
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "S1",
+          "S2",
+          "S3",
+          "Lainnya",
+        ]}
+      />
       {level === "Lainnya" && (
         <input
           aria-label="Jenjang pendidikan lainnya"
@@ -614,22 +605,17 @@ export function PublicForm({
           </>
         ) : feedback ? (
           <>
-            <label>
-              Cabang yang dikunjungi (opsional)
-              <input
-                name="branch"
-                list="cabang"
-                maxLength={120}
-                placeholder="Nama cabang atau daerah"
-              />
-              <datalist id="cabang">
-                {branches.map((b) => (
-                  <option key={b.id} value={b.name}>
-                    {b.address}
-                  </option>
-                ))}
-              </datalist>
-            </label>
+            <Picker
+              editable
+              name="branch"
+              label="Cabang yang dikunjungi (opsional)"
+              placeholder="Nama cabang atau daerah"
+              options={branches.map((b) => ({
+                label: b.name,
+                value: b.name,
+                detail: b.address,
+              }))}
+            />
             <label>
               Nama karyawan
               <input

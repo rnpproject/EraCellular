@@ -21,9 +21,8 @@ import { post, Logo } from "../ui";
 import { applicationRows, csv, download } from "./report";
 import "./admin.css";
 import { ApplicantPhoto } from "./applicant-photo";
-import { StaffPicker } from "./staff-picker";
+import { Picker } from "../picker";
 import {
-  StaffSelect,
   Status,
   SearchField,
   StaffField,
@@ -105,7 +104,7 @@ function SelectionStage({
       schedules[scheduleKey] === (candidate[scheduleKey] || ""));
   return (
     <>
-      <StaffPicker
+      <Picker
         label="Tahap yang dilihat pelamar"
         options={pipeline}
         name="status"
@@ -414,16 +413,21 @@ export default function Admin() {
     type: string | string[] = "text",
     required = false,
   ) {
+    if (Array.isArray(type))
+      return (
+        <Picker
+          key={name}
+          name={name}
+          required={required}
+          label={label}
+          options={type}
+          defaultValue={data[name] || type[0]}
+        />
+      );
     const props = { name, required, defaultValue: data[name] ?? "" };
     return (
       <StaffField key={name} title={label} required={required}>
-        {Array.isArray(type) ? (
-          <StaffSelect {...props}>
-            {type.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </StaffSelect>
-        ) : type === "area" ? (
+        {type === "area" ? (
           <textarea {...props} />
         ) : (
           <input
@@ -569,16 +573,13 @@ export default function Admin() {
         change={search}
         label="Cari nama, nomor, atau kode"
       />
-      <StaffSelect
-        aria-label="Filter status"
+      <Picker
+        compact
+        label="Filter status"
         value={stage}
-        onChange={(e) => filter(e.target.value)}
-      >
-        <option value="">Semua status</option>
-        {list.map((x) => (
-          <option key={x}>{x}</option>
-        ))}
-      </StaffSelect>
+        onChange={filter}
+        options={[{ value: "", label: "Semua status" }, ...list]}
+      />
     </div>
   );
   const filtered = !!(branch || from || until || employee || stage);
@@ -744,27 +745,22 @@ export default function Admin() {
               <div id="reportFilters" hidden={!filterOpen}>
                 <p>Waktu pelayanan dalam WIB</p>
                 <div className="gridform">
-                  <label>
-                    Cabang
-                    <StaffSelect
-                      value={branch}
-                      onChange={(e) => {
-                        selectBranch(e.target.value);
-                        selectEmployee("");
-                      }}
-                    >
-                      <option value="">Semua cabang</option>
-                      {Array.from(
+                  <Picker
+                    label="Cabang"
+                    value={branch}
+                    onChange={(value) => {
+                      selectBranch(value);
+                      selectEmployee("");
+                    }}
+                    options={[
+                      { value: "", label: "Semua cabang" },
+                      ...Array.from(
                         new Set<string>(
                           d.reports.map((r: Row) => r.branch).filter(Boolean),
                         ),
-                      )
-                        .sort()
-                        .map((name) => (
-                          <option key={name}>{name}</option>
-                        ))}
-                    </StaffSelect>
-                  </label>
+                      ).sort(),
+                    ]}
+                  />
                   <label>
                     Dari tanggal
                     <input
@@ -783,35 +779,28 @@ export default function Admin() {
                       onChange={(e) => setUntil(e.target.value)}
                     />
                   </label>
-                  <label>
-                    Karyawan
-                    <StaffSelect
-                      value={employee}
-                      onChange={(e) => selectEmployee(e.target.value)}
-                    >
-                      <option value="">Semua karyawan</option>
-                      {employee && !counts.has(employee) && (
-                        <option>{employee}</option>
-                      )}
-                      {Array.from(counts).map(([name, count]) => (
-                        <option key={name} value={name}>
-                          {person(name)} ({count})
-                        </option>
-                      ))}
-                    </StaffSelect>
-                  </label>
-                  <label>
-                    Status
-                    <StaffSelect
-                      value={stage}
-                      onChange={(e) => filter(e.target.value)}
-                    >
-                      <option value="">Semua status</option>
-                      {reportStages.map((x) => (
-                        <option key={x}>{x}</option>
-                      ))}
-                    </StaffSelect>
-                  </label>
+                  <Picker
+                    label="Karyawan"
+                    value={employee}
+                    onChange={selectEmployee}
+                    options={[
+                      { value: "", label: "Semua karyawan" },
+                      ...(employee && !counts.has(employee) ? [employee] : []),
+                      ...Array.from(counts).map(([name, count]) => ({
+                        value: name,
+                        label: person(name) + " (" + count + ")",
+                      })),
+                    ]}
+                  />
+                  <Picker
+                    label="Status"
+                    value={stage}
+                    onChange={filter}
+                    options={[
+                      { value: "", label: "Semua status" },
+                      ...reportStages,
+                    ]}
+                  />
                 </div>
               </div>
             </section>
@@ -884,18 +873,16 @@ export default function Admin() {
           <>
             <div className="staffApplicants">
               {filters(pipeline)}
-              <StaffSelect
-                aria-label="Filter posisi"
+              <Picker
+                compact
+                label="Filter posisi"
                 value={job}
-                onChange={(e) => position(e.target.value)}
-              >
-                <option value="">Semua posisi</option>
-                {d.jobs.map((j: Row) => (
-                  <option key={j.id} value={j.id}>
-                    {j.title}
-                  </option>
-                ))}
-              </StaffSelect>
+                onChange={position}
+                options={[
+                  { value: "", label: "Semua posisi" },
+                  ...d.jobs.map((j: Row) => ({ value: j.id, label: j.title })),
+                ]}
+              />
             </div>
             <div className="applicantCount">
               <span role="status">
@@ -1093,7 +1080,7 @@ export default function Admin() {
                 <Plus size={18} />
                 Tambah pengguna
               </summary>
-              <form data-action="user" onSubmit={submit}>
+              <form key={rev} data-action="user" onSubmit={submit}>
                 {field("name", "Nama", {}, "text", true)}
                 {field("email", "Email", {}, "email", true)}
                 {field(

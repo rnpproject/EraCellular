@@ -203,8 +203,16 @@ try {
   );
   await client.goto(base + "/laporan");
   await client.locator(".eraOpening").waitFor({ state: "detached" });
-  await client.fill("[name=branch]", branch.name);
+  await client.fill("[name=branch]", "simulasi");
+  await client.getByRole("option", { name: /Cabang Pengujian/ }).click();
+  assert.equal(await client.locator("[name=branch]").inputValue(), branch.name);
   await client.fill("[name=employee]", "Nama Demo");
+  assert.equal(
+    await client
+      .locator("[name=employee]")
+      .evaluate((el) => getComputedStyle(el).outlineOffset),
+    "-2px",
+  );
   await client.fill("[name=served]", "2026-01-01T01:30");
   await client.fill("[name=complaint]", "Keluhan privat");
   await client.fill("[name=whatsapp]", "0812 3456 7890");
@@ -265,6 +273,16 @@ try {
   assert.equal(await page.locator(".staffReport").count(), 1);
   await page.getByRole("button", { name: "Filter", exact: true }).click();
   await page
+    .locator("#reportFilters")
+    .getByRole("combobox", { name: "Cabang" })
+    .click();
+  await page.getByRole("option", { name: branch.name }).click();
+  await page
+    .locator("#reportFilters")
+    .getByRole("combobox", { name: "Karyawan" })
+    .click();
+  await page.getByRole("option", { name: /Nama Demo/i }).click();
+  await page
     .locator("#reportFilters input[type=date]")
     .first()
     .fill("2026-01-02");
@@ -275,7 +293,8 @@ try {
     .filter({ hasText: "Keluhan privat" });
   if (!(await report.locator("form").isVisible()))
     await report.locator("summary").click();
-  await report.locator("select").selectOption("Ditinjau");
+  await report.getByRole("combobox", { name: "Status" }).click();
+  await report.getByRole("option", { name: "Ditinjau" }).click();
   await report.locator("textarea").fill("Sedang diperiksa");
   await report.getByRole("button", { name: "Simpan" }).click();
   await report
@@ -396,11 +415,24 @@ try {
   assert.equal(await client.locator("input[name=skill]").count(), 3);
   for (const [name, value] of Object.entries(candidate)) {
     if (name === "education") {
-      const select = client.locator(".educationPicker select");
-      assert(await select.evaluate((el) => el.validity.valueMissing));
-      await select.selectOption("Lainnya");
+      const select = client.getByRole("combobox", {
+        name: "Pendidikan terakhir",
+      });
+      assert(
+        await client
+          .locator(".pickerValidation")
+          .evaluate((el) => el.validity.valueMissing),
+      );
+      await select.click();
+      await select.press("End");
+      await select.press("Enter");
       await client.fill("input[name=education]", "Paket C");
-      await select.selectOption(value);
+      await select.click();
+      await client.getByRole("option", { name: value, exact: true }).click();
+      assert.equal(
+        await client.locator("[name=education]").inputValue(),
+        value,
+      );
       continue;
     }
     await client.fill("[name=" + name + "]", value);
@@ -629,7 +661,13 @@ try {
     await page.waitForSelector('h2:text-is("' + tab + '")');
     if (tab === "Lowongan") {
       await page.getByRole("button", { name: "1 pelamar" }).click();
-      assert.equal(await page.getByLabel("Filter posisi").inputValue(), job.id);
+      assert.equal(
+        await page
+          .getByLabel("Filter posisi")
+          .first()
+          .getAttribute("data-value"),
+        job.id,
+      );
     }
     if (tab === "Lamaran") {
       const exporting = page.waitForEvent("download");
@@ -813,6 +851,15 @@ try {
       "none",
     );
     console.log("Touch menu, reveal and hover OK", mode);
+    await page.goto(base + "/laporan");
+    await page.locator(".eraOpening").waitFor({ state: "detached" });
+    const branchPicker = page.getByRole("combobox", { name: /Cabang/ });
+    await branchPicker.tap();
+    const first = page.getByRole("option").first();
+    const selected = await first.getAttribute("data-value");
+    await first.tap();
+    assert.equal(await branchPicker.inputValue(), selected);
+    assert.equal(await page.locator("select,datalist").count(), 0);
     await page.close();
   }
   for (const width of [320, 390, 768, 1366]) {

@@ -1,4 +1,4 @@
-import { StaffPicker } from "./staff-picker";
+import { Picker } from "../picker";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import {
   ArrowRight,
@@ -25,7 +25,6 @@ import { active, Row, workType } from "../../lib/data";
 import {
   SearchField,
   StaffField,
-  StaffSelect,
   Status,
   SaveButton,
   shortDate,
@@ -209,7 +208,7 @@ function Editor({
               <div className="editorGrid">
                 {input("title", "Posisi", true)}
                 {input("location", "Penempatan", true)}
-                <StaffPicker
+                <Picker
                   required
                   name="type"
                   label="Tipe kerja"
@@ -232,7 +231,7 @@ function Editor({
             <fieldset>
               <legend>Publikasi</legend>
               <div className="editorGrid">
-                <StaffPicker
+                <Picker
                   required
                   name="status"
                   label="Status"
@@ -385,18 +384,20 @@ export function Directory({ tab, data, busy, submit, openApplicants }: Props) {
           value={query}
           change={search}
         />
-        <StaffSelect
+        <Picker
+          compact
+          label="Filter status"
           value={stage}
-          onChange={(e) => filter(e.target.value)}
-          aria-label="Filter status"
-        >
-          <option value="">Semua status</option>
-          {statuses.map((s) => (
-            <option key={s} value={s}>
-              {s} ({list.filter((r) => status(r) === s).length})
-            </option>
-          ))}
-        </StaffSelect>
+          onChange={filter}
+          options={[
+            { value: "", label: "Semua status" },
+            ...statuses.map((s) => ({
+              value: s,
+              label:
+                s + " (" + list.filter((r) => status(r) === s).length + ")",
+            })),
+          ]}
+        />
         {newItem && (
           <button className="btn" onClick={() => edit(newItem)}>
             <Plus size={18} />

@@ -235,20 +235,6 @@
     scale: 1;
   }
 }
-:is(.formpage, .tracker, .branchSearch)
-  :is(input:not([type="checkbox"], [type="radio"]), textarea):focus-visible {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 4px #d4a0171a;
-}
-:is(
-  .customerCards figure,
-  .inside > article:has(a.btn),
-  .admin .applicantRow,
-  .admin .staffReview,
-  .admin .staffReport
-):focus-within {
-  border-color: #d7b85e;
-}
 
 @media (hover: hover) and (pointer: fine) {
   .options button:hover {

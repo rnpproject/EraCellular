@@ -1,14 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { ChevronDown, Search, Check } from "lucide-react";
+import { Search, Check } from "lucide-react";
 
-export function StaffSelect(props: React.ComponentProps<"select">) {
-  return (
-    <span className="staffSelect">
-      <select {...props} />
-      <ChevronDown size={18} aria-hidden />
-    </span>
-  );
-}
 export function Status({ value, id }: { value: string; id?: string }) {
   const tone = ["Terbit", "Tayang", "Aktif", "Selesai", "Diterima"].includes(
     value,

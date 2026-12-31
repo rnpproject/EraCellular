@@ -1024,3 +1024,159 @@ summary {
     text-wrap: pretty;
   }
 }
+.pickerField {
+  min-width: 0;
+}
+.staffPicker {
+  position: relative;
+  margin-top: 6px;
+}
+.staffPicker button,
+.staffPicker [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.staffPicker button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+}
+.staffPicker button:hover:not(:disabled),
+.staffPicker button[aria-expanded="true"] {
+  border-color: var(--gold);
+}
+
+.staffPicker svg {
+  color: var(--soft);
+  flex: none;
+}
+.staffPicker svg:last-child:not(:first-child) {
+  margin-left: auto;
+  transition: transform 180ms;
+}
+.staffPicker button[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+  color: var(--gold);
+}
+.staffPicker [role="listbox"] {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  z-index: 10;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  box-shadow:
+    0 8px 28px #4436171c,
+    0 2px 6px #4436170a;
+}
+.staffPicker [data-side="above"] {
+  inset-block: auto calc(100% + 6px);
+}
+.staffPicker [role="option"] {
+  border-radius: 8px;
+  padding-inline: 8px;
+  transition: background-color 150ms;
+}
+.staffPicker [data-value="Diterima"] svg:first-child {
+  color: #14633f;
+}
+.staffPicker [data-value="Ditolak"] svg:first-child {
+  color: var(--warning, #b30f16);
+}
+.staffPicker [aria-selected="true"] {
+  background: var(--warm);
+  font-weight: 700;
+}
+.staffPicker [aria-selected="true"] svg:last-child {
+  color: var(--gold);
+}
+.staffPicker [data-active="true"]:not([aria-selected="true"]) {
+  background: var(--paper, #f5f5f4);
+}
+@media (hover: hover) and (pointer: fine) {
+  .staffPicker [role="option"]:hover {
+    background: #fff4d7;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .staffPicker [role="listbox"]:not([hidden]) {
+    animation: eraFade 150ms ease-out;
+  }
+}
+
+.compactPicker .staffPicker {
+  margin-top: 0;
+}
+.staffPicker button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.staffPicker [role="option"] span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.staffPicker [role="option"] small {
+  display: block;
+  color: var(--soft);
+  font-weight: 500;
+}
+.staffPicker input[role="combobox"] {
+  padding-right: 42px;
+}
+.staffPicker input[role="combobox"] + svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.staffPicker input[aria-expanded="true"] + svg {
+  transform: translateY(-50%) rotate(180deg);
+}
+.staffPicker button[data-value=""] span {
+  color: var(--soft);
+}
+.jobPage .staffPicker button {
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 500;
+  border-color: #dcdde1;
+}
+.jobPage .staffPicker .pickerValidation {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+body
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="file"]),
+    textarea,
+    .staffPicker button
+  ):focus,
+body .staffPicker button[aria-expanded="true"],
+body .jobPage .applicationFile:focus-within {
+  border-color: var(--gold);
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+body .login .loginField input:focus,
+.rating input:focus,
+.applicationFile input:focus {
+  outline: none;
+}
