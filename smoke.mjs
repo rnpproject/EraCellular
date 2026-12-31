@@ -525,7 +525,14 @@ try {
   await client.goto(base + "/lacak-lamaran");
   await client.locator(".eraOpening").waitFor({ state: "detached" });
   for (const status of ["Diterima", "Ditolak"]) {
-    await api(page, "application", { id: a.id, status });
+    assert.equal(
+      (await api(page, "application", { id: a.id, status })).emailSent,
+      false,
+    );
+    assert.equal(
+      (await api(page, "application", { id: a.id, status })).emailSent,
+      undefined,
+    );
     await client.fill("[name=application]", tracking.application);
     await client.fill("[name=email]", tracking.email);
     await client.getByRole("button", { name: "Cek status lamaran" }).click();
@@ -673,14 +680,24 @@ try {
       }
       await picker.click();
       await form.getByRole("option", { name: "Ditolak" }).click();
-      let asked = false;
-      page.once("dialog", async (dialog) => {
-        asked = dialog.message().includes("pelacakan");
-        await dialog.dismiss();
+      const reject = form.getByRole("button", {
+        name: "Tolak lamaran",
+        exact: true,
       });
-      await form.getByRole("button", { name: "Tolak lamaran" }).click();
-      assert(asked);
+      await reject.click();
+      const confirmation = page.getByRole("dialog", { name: "Tolak lamaran?" });
+      await confirmation.getByRole("button", { name: "Batal" }).click();
       assert.equal((await api(page, "read")).apps[0].status, "Screening");
+      await reject.click();
+      await confirmation.getByRole("button", { name: "Ya, tolak" }).click();
+      const retry = page.getByRole("button", { name: "Kirim ulang email" });
+      await retry.waitFor();
+      assert.equal((await api(page, "read")).apps[0].status, "Ditolak");
+      await api(anon, "resendStage", { id: a.id, status: "Ditolak" }, 401);
+      await api(page, "resendStage", { id: a.id, status: "Diterima" }, 400);
+      await retry.click();
+      await page.getByText(/^Email belum terkirim.*mode uji/).waitFor();
+      await page.getByRole("button", { name: "Tutup notifikasi" }).click();
       await api(anon, "deleteApplication", { id: a.id }, 401);
       await api(page, "deleteApplication", {}, 400);
       const remove = page.getByRole("button", { name: "Hapus lamaran" });
@@ -743,13 +760,15 @@ try {
       mode === "reduce" ? "none" : "eraUnfold",
     );
     await page.locator(".burger").tap();
-    // Let the responsive review carousel above the branches settle before scrolling.
-    await page.locator(".locations").evaluate(async (el) => {
-      await document.fonts.ready;
-      window.scrollBy(
-        0,
-        el.getBoundingClientRect().top - window.innerHeight / 2,
-      );
+    // Wait for the menu to close and keep the section in view during layout shifts.
+    await page.locator("nav.open").waitFor({ state: "detached" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => {
+      const el = document.querySelector(".locations");
+      const top = el.getBoundingClientRect().top;
+      if (top > 0 && top < innerHeight) return true;
+      window.scrollBy({ top: top - innerHeight / 2, behavior: "instant" });
+      return false;
     });
     if (mode !== "reduce")
       await page.locator(".locations.eraSectionIn").waitFor();

@@ -32,6 +32,8 @@ Pelamar membuka **Karier → Lacak lamaran** di `/lacak-lamaran` dengan kode LAM
 
 Di **Admin → Lamaran**, pilih pelamar, atur tahap seleksi dan simpan. Saat pelamar masuk tahap **Interview** atau **Training**, sistem mengirim undangan melalui SMTP. Jadwal bersifat opsional dan menggunakan WIB. Pelamar dapat melihat jadwal tahap aktif di halaman pelacakan. Mengubah atau menghapus jadwal akan mengirim pemberitahuan baru. Menyimpan catatan saja tidak mengirim email.
 
+Tahap **Diterima** dan **Ditolak** juga mengirim hasil seleksi. Konfirmasikan penolakan di dialog terlebih dahulu. Jika SMTP gagal, tahap tetap tersimpan. Periksa pesan di admin dan gunakan **Kirim ulang email** pada tahap tersimpan setelah masalah teratasi. Batas kirim ulang adalah tiga kali per lamaran dalam sepuluh menit. Penerimaan oleh server SMTP belum menjamin email masuk ke kotak masuk pelamar.
+
 Jika pengiriman gagal, perubahan tetap tersimpan dan admin mendapat peringatan. Diterima dan Ditolak menunjukkan hasil seleksi. Catatan internal, nama staf, kontak, CV dan foto tidak tersedia di hasil pelacakan.
 
 Admin dan Owner dapat membuka detail lamaran dan memilih **Hapus lamaran**. Periksa nama, posisi, dan kode sebelum memilih **Ya, hapus**. Tindakan ini menghapus lamaran, catatan, riwayat seleksi, CV, dan foto dari penyimpanan aktif. Pelacakan berhenti dan pelamar tidak menerima email penghapusan. Cadangan dan file yang sudah diunduh tidak ikut terhapus.

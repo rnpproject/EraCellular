@@ -9,7 +9,14 @@ import {
   Trash2,
   Mail,
 } from "lucide-react";
-import { day, pipeline, Row, reportStages, displayDate } from "../../lib/data";
+import {
+  day,
+  pipeline,
+  Row,
+  reportStages,
+  displayDate,
+  sendsStageEmail,
+} from "../../lib/data";
 import { post, Logo } from "../ui";
 import { applicationRows, csv, download } from "./report";
 import "./admin.css";
@@ -108,10 +115,13 @@ function SelectionStage({
           </label>
         );
       })}
-      {(stage === "Interview" || stage === "Training") && (
+      {sendsStageEmail(stage) && (
         <p style={{ gridColumn: "1 / -1" }}>
-          Perubahan tahap atau jadwal akan dikirim ke email pelamar saat
-          disimpan. Catatan internal tetap privat.
+          {stage === "Interview" || stage === "Training"
+            ? "Perubahan tahap atau jadwal"
+            : "Perubahan hasil seleksi"}{" "}
+          akan dikirim ke email pelamar saat disimpan. Catatan internal tetap
+          privat.
         </p>
       )}
       {children}
@@ -123,6 +133,55 @@ function SelectionStage({
             : "Simpan"
         }
       />
+      {stage === candidate.status && sendsStageEmail(stage) && (
+        <button
+          type="submit"
+          name="resendStage"
+          className="btn outline"
+          disabled={busy}
+        >
+          Kirim ulang email
+        </button>
+      )}
+      <dialog
+        className="deleteApplication rejectApplication"
+        aria-label="Tolak lamaran?"
+        onCancel={(e) => {
+          if (busy) e.preventDefault();
+        }}
+      >
+        <h3>Tolak lamaran?</h3>
+        <p>
+          <strong>{candidate.name}</strong>
+          <br />
+          {candidate.position}
+          <br />
+          {candidate.application}
+        </p>
+        <p>
+          Pelamar akan menerima email hasil seleksi dan melihat status{" "}
+          <strong>Ditolak</strong> di halaman pelacakan. Lamaran akan ditandai
+          untuk dihapus setelah 180 hari.
+        </p>
+        <div className="rejectActions">
+          <button
+            type="button"
+            className="btn outline"
+            disabled={busy}
+            onClick={(e) => e.currentTarget.closest("dialog")?.close()}
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            name="confirmReject"
+            className="btn danger"
+            disabled={busy}
+          >
+            {busy ? "Memproses…" : "Ya, tolak"}
+          </button>
+        </div>
+      </dialog>
     </>
   );
 }
@@ -193,7 +252,7 @@ export default function Admin() {
     if (
       msg !== "Perubahan tersimpan" &&
       msg !== "Lamaran berhasil dihapus" &&
-      msg !== "Perubahan tersimpan. Email terkirim."
+      !msg.endsWith("Email diterima server SMTP.")
     )
       return;
     const timer = window.setTimeout(() => notify(""), 3200);
@@ -202,23 +261,22 @@ export default function Admin() {
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
+    const submitter = (e.nativeEvent as SubmitEvent)
+      .submitter as HTMLButtonElement | null;
     const form = e.currentTarget,
-      action = form.dataset.action!,
+      action =
+        submitter?.name === "resendStage"
+          ? "resendStage"
+          : form.dataset.action!,
       f = new FormData(form);
     if (action === "application" && f.get("status") === "Ditolak") {
       const a = d?.apps.find((item: Row) => item.id === f.get("id"));
-      if (
-        a &&
-        a.status !== "Ditolak" &&
-        !window.confirm(
-          "Tolak lamaran " +
-            a.name +
-            " untuk posisi " +
-            a.position +
-            "? Pelamar akan melihat hasil Ditolak di halaman pelacakan. Lamaran akan ditandai untuk dihapus setelah 180 hari.",
-        )
-      )
+      if (a?.status !== "Ditolak" && submitter?.name !== "confirmReject") {
+        form
+          .querySelector<HTMLDialogElement>(".rejectApplication")
+          ?.showModal();
         return;
+      }
     }
     if (action === "user" && f.get("id")) {
       const account = d?.users.find((item: Row) => item.id === f.get("id"));
@@ -240,6 +298,16 @@ export default function Admin() {
     notify("");
     try {
       const result = await post(action, f);
+      const mailMessage =
+        result.emailSent === false
+          ? "Email belum terkirim. " + result.emailError
+          : result.emailSent
+            ? "Email diterima server SMTP."
+            : "";
+      if (action === "resendStage") {
+        notify(mailMessage);
+        return;
+      }
       if (action === "logout") {
         location.reload();
         return;
@@ -252,16 +320,17 @@ export default function Admin() {
       }
       if (action !== "login") {
         notify(
-          result.emailSent === false
-            ? "Perubahan tersimpan. Email belum terkirim. Periksa konfigurasi SMTP."
-            : result.emailSent
-              ? "Perubahan tersimpan. Email terkirim."
-              : "Perubahan tersimpan",
+          mailMessage
+            ? "Perubahan tersimpan. " + mailMessage
+            : "Perubahan tersimpan",
         );
         if (!f.get("id")) form.reset();
         refresh((x) => x + 1);
       }
     } catch (err: any) {
+      form
+        .querySelector<HTMLDialogElement>(".rejectApplication[open]")
+        ?.close();
       if (action === "deleteApplication") deleteDialog.current?.close();
       const maps = form.querySelector<HTMLTextAreaElement>(
         "textarea[name=maps]",
@@ -331,7 +400,10 @@ export default function Admin() {
   const hidden = (id: string) => <input type="hidden" name="id" value={id} />;
   const button = (label = "Simpan") => <SaveButton busy={busy} label={label} />;
   const info = msg && (
-    <div className="flash" role="status">
+    <div
+      className={tab === "Lamaran" ? "flash applicationFlash" : "flash"}
+      role="status"
+    >
       {msg}
       <button aria-label="Tutup notifikasi" onClick={() => notify("")}>
         <X size={18} />

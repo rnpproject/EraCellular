@@ -1011,7 +1011,8 @@
   resize: vertical;
 }
 .editorFooter,
-.admin .deleteApplication form {
+.admin .deleteApplication form,
+.admin .rejectActions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -1038,6 +1039,14 @@
 }
 .admin .deleteApplication strong {
   color: var(--ink);
+}
+.admin .applicationFlash {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: min(430px, calc(100% - 32px));
+  z-index: 100;
+  box-shadow: 0 4px 24px #0002;
 }
 /* Login */
 .login {

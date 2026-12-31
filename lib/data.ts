@@ -9,6 +9,11 @@ export const wa = (msg: string, n = phone) =>
 export const day = (time = Date.now()) =>
   new Date(time + 25200000).toISOString().slice(0, 10);
 export const active = (j: Row) => j.status === "Aktif" && j.deadline >= day();
+export function sendsStageEmail(
+  status: string,
+): status is "Interview" | "Training" | "Diterima" | "Ditolak" {
+  return ["Interview", "Training", "Diterima", "Ditolak"].includes(status);
+}
 export const pipeline = [
   "Baru",
   "Screening",

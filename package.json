@@ -8,7 +8,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node smoke.mjs",
+    "test": "node mail-smoke.mjs && node smoke.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

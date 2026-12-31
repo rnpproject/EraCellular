@@ -26,6 +26,7 @@ import {
   normalize,
   active,
   pipeline,
+  sendsStageEmail,
   catalog,
   reportStages,
   branchDirectory,
@@ -352,7 +353,12 @@ export async function POST(req: NextRequest) {
         await drop("sessions", pendingId).catch(() =>
           console.error("Pembersihan sesi unggahan tertunda"),
         );
-      const emailSent = await sendApplicationCode(email, j.title, application);
+      const emailSent = await sendApplicationCode(
+        email,
+        j.title,
+        application,
+        data.name,
+      );
       return json({ application, emailSent });
     }
     const session = await get("sessions", sid),
@@ -534,6 +540,7 @@ export async function POST(req: NextRequest) {
         }
         break;
       }
+      case "resendStage":
       case "application": {
         check(id);
         const a = await get("job_applications", id),
@@ -563,6 +570,24 @@ export async function POST(req: NextRequest) {
         const stageChanged = status !== a.status;
         const scheduleChanged =
           scheduleKey && schedule !== (a[scheduleKey] || "");
+        if (action === "resendStage") {
+          if (stageChanged || scheduleChanged || !sendsStageEmail(status))
+            throw new Invalid(
+              "Simpan perubahan tahap atau jadwal terlebih dahulu.",
+            );
+          await limit("resendStage" + id, 3);
+          return json(
+            await sendStageUpdate(
+              a.email,
+              a.position,
+              a.application,
+              a.name,
+              status,
+              schedule,
+              false,
+            ),
+          );
+        }
         check(
           await updateApplication({
             ...a,
@@ -579,19 +604,18 @@ export async function POST(req: NextRequest) {
           }),
           "Lamaran tidak ditemukan.",
         );
-        if (
-          (status === "Interview" || status === "Training") &&
-          (stageChanged || scheduleChanged)
-        ) {
-          const emailSent = await sendStageUpdate(
-            a.email,
-            a.position,
-            a.application,
-            status,
-            schedule,
-            !stageChanged,
+        if (sendsStageEmail(status) && (stageChanged || scheduleChanged)) {
+          return json(
+            await sendStageUpdate(
+              a.email,
+              a.position,
+              a.application,
+              a.name,
+              status,
+              schedule,
+              !stageChanged,
+            ),
           );
-          return json({ emailSent });
         }
         return json();
       }
