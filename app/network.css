@@ -25,9 +25,6 @@
 .branchLink[aria-current] {
   color: #b30f16;
 }
-.branchLink:hover svg {
-  transform: translateY(-2px);
-}
 nav {
   gap: clamp(20px, 2.3vw, 38px);
   font-size: 14px;
@@ -461,13 +458,13 @@ footer {
   nav.open {
     gap: 0;
     padding: 10px 5% 20px;
-    max-height: calc(100dvh - 70px);
+    max-height: calc(100dvh - var(--mobile-header));
     overflow-y: auto;
     font-size: 16px;
   }
   nav > a,
   .serviceMenu button {
-    padding: 13px 0;
+    padding: 10px 0;
     display: block;
     width: 100%;
     text-align: left;
@@ -537,21 +534,22 @@ footer {
     font-size: 12px;
     gap: 6px;
     padding: 8px 0;
-    min-height: 40px;
+    min-height: 44px;
   }
   .branchLink svg {
     width: 15px;
     height: 15px;
   }
   .hero .intro {
-    padding: 33px 0 0;
+    padding: 24px 0 0;
   }
   .hero h1 {
-    font-size: clamp(37px, 10.8vw, 58px);
+    font-size: clamp(33px, 10.1vw, 54px);
   }
   .hero .intro p {
     max-width: 100%;
-    line-height: 1.62;
+    line-height: 1.56;
+    margin: 0;
   }
   .hero .actions {
     gap: 18px;

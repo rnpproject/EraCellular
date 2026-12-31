@@ -6,6 +6,37 @@ export function NavigationProgress() {
   const [opening, setOpening] = useState<"loading" | "ready" | null>("loading");
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) return;
+
+    // Keep every section visible by default. Animate only its first entry from below.
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        if (
+          entry.boundingClientRect.top > 0 &&
+          !entry.target.matches(":focus-within")
+        )
+          entry.target.classList.add("eraSectionIn");
+      }
+    });
+    const sections = document.querySelectorAll(
+      ".catalog, .locations, .reviews, .feature.careers, .inside > article, .jobDescription section, .jobPage #form, footer .wrap",
+    );
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top >= window.innerHeight)
+        observer.observe(section);
+    }
+    const stop = () => observer.disconnect();
+    reduced.addEventListener("change", stop);
+    return () => {
+      stop();
+      reduced.removeEventListener("change", stop);
+    };
+  }, []);
+  useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;

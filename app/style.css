@@ -139,9 +139,6 @@ summary:hover,
 .btn svg {
   transition: transform 0.2s;
 }
-.plain:hover svg:last-child {
-  transform: translateX(3px);
-}
 .actions {
   gap: 30px;
   flex-wrap: wrap;
@@ -238,9 +235,6 @@ em {
 .hero .plain {
   min-height: 46px;
 }
-.hero .btn:hover svg {
-  transform: translateY(3px);
-}
 .catalog {
   padding: 54px 0 62px;
 }
@@ -284,11 +278,6 @@ em {
   height: 54px;
   transition: transform 0.25s;
 }
-.options button:hover svg,
-.options button[aria-expanded="true"] svg {
-  transform: translateY(-5px);
-}
-.options button:hover,
 .options button[aria-expanded="true"],
 .options strong {
   color: var(--gold);
@@ -537,6 +526,10 @@ summary {
   }
 }
 @media (max-width: 910px) {
+  html {
+    --mobile-header: 70px;
+    scroll-padding-top: var(--mobile-header);
+  }
   .catalog .reviewhead .plain {
     min-height: 44px;
     color: var(--gold);
@@ -552,7 +545,7 @@ summary {
   }
   .catalogExpanded .reviewhead {
     position: sticky;
-    top: 70px;
+    top: var(--mobile-header);
     z-index: 3;
     background: white;
     border-bottom: 1px solid var(--line);
@@ -599,11 +592,8 @@ summary {
     font-size: 15px;
     line-height: 1.6;
   }
-  html {
-    scroll-padding-top: 70px;
-  }
   header .wrap {
-    height: 70px;
+    height: var(--mobile-header);
   }
   nav {
     display: none;
@@ -666,8 +656,11 @@ summary {
   }
 }
 @media (max-width: 720px) {
+  html {
+    --mobile-header: 64px;
+  }
   .wrap {
-    width: calc(100% - 40px);
+    width: calc(100% - 32px);
   }
   .logo {
     font-size: 17px;
@@ -678,7 +671,11 @@ summary {
     margin-left: -8px;
   }
   .burger {
-    margin-left: 13px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 -10px 0 4px;
   }
   .hero {
     display: flex;
@@ -700,7 +697,7 @@ summary {
   .hero h1 {
     font-size: clamp(34px, 10.1vw, 58px);
     line-height: 1.09;
-    margin: 17px 0 14px;
+    margin: 12px 0;
   }
   .hours {
     gap: 8px;
@@ -714,7 +711,7 @@ summary {
     line-height: 1.6;
   }
   .hero .actions {
-    margin-top: 22px;
+    margin-top: 16px;
     gap: 22px;
   }
   .hero .plain {
@@ -728,7 +725,7 @@ summary {
     width: 17px;
   }
   .catalog {
-    padding: 34px 0 40px;
+    padding: 24px 0 32px;
   }
   .reviewhead {
     gap: 12px;
@@ -741,8 +738,8 @@ summary {
     gap: 5px;
   }
   .options {
-    margin-top: 26px;
-    row-gap: 22px;
+    margin-top: 18px;
+    row-gap: 18px;
   }
   .options button {
     gap: 10px;
@@ -764,8 +761,19 @@ summary {
   }
   .feature {
     grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 42px 0;
+    gap: 20px;
+    padding: 32px 0;
+  }
+  .feature h2 {
+    margin: 0 0 12px;
+    font-size: 24px;
+  }
+  .feature .plain {
+    margin-top: 0;
+    min-height: 44px;
+  }
+  .feature p {
+    margin: 8px 0;
   }
   .feature img {
     order: -1;
@@ -783,22 +791,66 @@ summary {
     gap: 10px;
   }
   .floating {
-    right: 15px;
-    bottom: 15px;
-    width: 50px;
-    height: 50px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: 46px;
+    height: 46px;
   }
   .floating svg {
     width: 28px;
   }
   .inside {
-    padding: 24px 0 48px;
+    padding: 8px 0 32px;
+  }
+  .inside .back {
+    margin-bottom: 8px;
+    min-height: 44px;
+  }
+  .inside > h1,
+  .formlayout h1 {
+    font-size: clamp(28px, 8vw, 34px);
+    margin: 0 0 16px;
+  }
+  .formlayout {
+    gap: 16px;
+  }
+  .formlayout p,
+  .formlayout .private {
+    margin: 12px 0 0;
+    line-height: 1.6;
+  }
+  .inside :is(.formlayout, .tracker) form {
+    gap: 14px;
+  }
+  .inside :is(.formlayout, .tracker) label {
+    font-size: 14px;
+  }
+  .inside
+    :is(.formlayout, .tracker)
+    :is(input:not([type="radio"], [type="checkbox"]), textarea) {
+    padding: 10px 12px;
+    margin-top: 4px;
+  }
+  .inside :is(.formlayout, .tracker) ::placeholder {
+    font-size: 14px;
+  }
+  .inside .btn {
+    min-height: 46px;
+    padding-block: 10px;
+  }
+  .inside article {
+    margin: 16px 0;
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .inside .formlayout article {
+    margin: 0;
   }
   article {
     padding: 18px;
   }
   .inside .careers {
-    padding-top: 4px;
+    padding-block: 0 8px;
   }
 }
 @media (max-width: 410px) {
@@ -897,9 +949,6 @@ summary {
 .pickStars a:is(:hover, :focus-visible) svg,
 .pickStars a:has(~ a:is(:hover, :focus-visible)) svg {
   fill: #f5c44b;
-}
-.pickStars a:is(:hover, :focus-visible) svg {
-  transform: scale(1.12);
 }
 .reviewActions {
   gap: 26px;

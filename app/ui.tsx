@@ -12,6 +12,9 @@ import {
   CheckCircle2,
   FileUp,
   ImagePlus,
+  GraduationCap,
+  UserRound,
+  Files,
 } from "lucide-react";
 import {
   wa,
@@ -202,6 +205,123 @@ export async function post(action: string, f = new FormData()) {
   return data;
 }
 
+function EducationField() {
+  const [level, setLevel] = useState("");
+  return (
+    <div className="fullField">
+      <label>
+        Pendidikan terakhir
+        <span className="educationPicker">
+          <select
+            name={level === "Lainnya" ? undefined : "education"}
+            required
+            value={level}
+            onChange={(e) => setLevel(e.target.value)}
+          >
+            <option value="" disabled>
+              Pilih jenjang pendidikan
+            </option>
+            {[
+              "SD",
+              "SMP",
+              "SMA",
+              "SMK",
+              "MA",
+              "D1",
+              "D2",
+              "D3",
+              "D4",
+              "S1",
+              "S2",
+              "S3",
+              "Lainnya",
+            ].map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+          <ChevronDown size={18} aria-hidden />
+        </span>
+      </label>
+      {level === "Lainnya" && (
+        <input
+          aria-label="Jenjang pendidikan lainnya"
+          name="education"
+          required
+          maxLength={500}
+          placeholder="Tulis pendidikan terakhir Anda"
+        />
+      )}
+    </div>
+  );
+}
+
+function ExperienceField() {
+  const [firstJob, setFirstJob] = useState(false);
+  return (
+    <div className="fullField experienceField">
+      <label htmlFor="workHistory">Pengalaman kerja</label>
+      <label className="firstJob">
+        <input
+          type="checkbox"
+          checked={firstJob}
+          onChange={(e) => setFirstJob(e.target.checked)}
+        />
+        Belum pernah bekerja
+      </label>
+      <textarea
+        id="workHistory"
+        name="experience"
+        rows={3}
+        required
+        maxLength={500}
+        hidden={firstJob}
+        disabled={firstJob}
+        placeholder="Tulis posisi, tempat kerja, dan lama bekerja."
+      />
+      {firstJob && (
+        <input type="hidden" name="experience" value="Belum pernah bekerja" />
+      )}
+    </div>
+  );
+}
+
+function SalaryField() {
+  return (
+    <label className="fullField">
+      Gaji yang diharapkan <span className="salaryOptional">(opsional)</span>
+      <span className="salaryInput">
+        <span aria-hidden>Rp</span>
+        <input
+          name="salary"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="0"
+          aria-label="Gaji yang diharapkan dalam rupiah per bulan"
+          onInput={(e) => {
+            const input = e.currentTarget;
+            const raw = input.value.replace(/,0{1,2}$/, "");
+            const suffix = raw.slice(input.selectionStart ?? raw.length);
+            const right = suffix.replace(/\D/g, "").length;
+            const digits = raw.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+            input.value = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            let pos = input.value.length;
+            for (let n = right; n > 0 && pos > 0;)
+              if (input.value[--pos] !== ".") n--;
+            if (
+              input.value[pos - 1] === "." &&
+              (e.nativeEvent as InputEvent).inputType ===
+                "deleteContentBackward"
+            )
+              pos--;
+            input.setSelectionRange(pos, pos);
+          }}
+        />
+        <span aria-hidden>per bulan</span>
+      </span>
+    </label>
+  );
+}
+
 function ApplicationFile({ photo = false }: { photo?: boolean }) {
   const [filename, setFilename] = useState("");
   const Icon = photo ? ImagePlus : FileUp;
@@ -367,13 +487,17 @@ export function PublicForm({
             </div>
             <input type="hidden" name="job" value={job!.id} />
             <fieldset>
-              <legend>Data diri</legend>
+              <legend>
+                <UserRound aria-hidden size={20} />
+                Data diri
+              </legend>
               <div className="applicationGrid">
                 <label className="fullField">
                   Nama lengkap
                   <input
                     name="name"
                     autoComplete="name"
+                    placeholder="Nama sesuai identitas"
                     required
                     maxLength={500}
                   />
@@ -422,22 +546,13 @@ export function PublicForm({
               </div>
             </fieldset>
             <fieldset>
-              <legend>Pendidikan dan pengalaman</legend>
+              <legend>
+                <GraduationCap aria-hidden size={21} />
+                Pendidikan dan pengalaman
+              </legend>
               <div className="applicationGrid">
-                <label className="fullField">
-                  Pendidikan terakhir
-                  <input name="education" required maxLength={500} />
-                </label>
-                <label className="fullField">
-                  Pengalaman kerja
-                  <textarea
-                    name="experience"
-                    rows={3}
-                    required
-                    maxLength={500}
-                    placeholder="Ceritakan posisi terakhir dan lama bekerja. Jika belum pernah bekerja, tulis “Belum ada”."
-                  />
-                </label>
+                <EducationField />
+                <ExperienceField />
                 <label className="fullField">
                   Keahlian
                   <input
@@ -456,20 +571,14 @@ export function PublicForm({
                     ))}
                   </div>
                 )}
-                <label className="fullField">
-                  Gaji yang diharapkan (opsional)
-                  <input
-                    name="salary"
-                    type="number"
-                    min="0"
-                    inputMode="numeric"
-                    placeholder="Dalam rupiah"
-                  />
-                </label>
+                <SalaryField />
               </div>
             </fieldset>
             <fieldset>
-              <legend>Dokumen lamaran</legend>
+              <legend>
+                <Files aria-hidden size={20} />
+                Dokumen lamaran
+              </legend>
               <ApplicationFile />
               <ApplicationFile photo />
             </fieldset>

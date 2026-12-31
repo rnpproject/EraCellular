@@ -2,6 +2,7 @@
 import "./style.css";
 import "./network.css";
 import "./loader.css";
+import "./motion.css";
 import { NavigationProgress } from "./navigation-progress";
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

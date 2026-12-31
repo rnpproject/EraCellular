@@ -287,7 +287,7 @@ export default async function Page({ params, searchParams }: Props) {
                       {displayDate(j.deadline)}
                     </p>
                     <a className="btn" href={"/karier/" + j.slug}>
-                      Detail dan Lamaran
+                      Lihat Lowongan
                     </a>
                   </article>
                 ))}

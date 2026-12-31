@@ -1,158 +1,330 @@
+/* Shared controls */
+.admin,
 .login {
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: 36px 6%;
-}
-.login section {
-  width: min(100%, 388px);
-  text-align: center;
-  min-width: 0;
-}
-.login .logo {
-  font-size: 19px;
-  vertical-align: middle;
-}
-.login .logo img {
-  width: 48px;
-  margin-left: -7px;
-}
-.login h1 {
-  margin: 30px 0 10px;
-  font-size: clamp(30px, 4vw, 38px);
-}
-.login p,
-.loginBack {
-  font-size: 14px;
-  color: #60636b;
-}
-.login form {
-  text-align: left;
-  margin: 32px 0 24px;
-  gap: 20px;
-}
-.login label {
-  display: block;
-  font-size: 14px;
-  font-weight: 700;
-}
-.loginField {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  padding-left: 15px;
-  border: 1px solid #d8dbe0;
-  border-radius: 12px;
-  color: #737881;
-}
-.loginField:focus-within {
-  border-color: var(--red);
-  box-shadow: 0 0 0 3px #da202810;
-}
-.loginField > svg {
-  flex: none;
-}
-.login .loginField input {
-  flex: 1;
+  --ink: #111111;
+  --soft: #44403c;
+  --line: #e7e5e4;
+  --red: #e31e24;
+  --gold: #9a7209;
+  --ring: #d4a017;
+  --paper: #f5f5f4;
+  --blue: #1d4ed8;
+  --warning: #b30f16;
+  --shadow: 0 2px 6px #44403c05;
   color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+:is(.admin, .login) :is(p, article, form) {
   margin: 0;
-  padding: 0 10px 0 0;
-  height: 50px;
-  border: none;
-  outline: none;
-  border-radius: 11px;
 }
-.loginField input:autofill {
-  box-shadow: inset 0 0 0 80px white;
+.admin small,
+.login small {
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--soft);
+  font-weight: 500;
+  display: block;
 }
-.loginField button {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
+:is(.admin, .login) :is(button, a, summary, select, input, textarea) {
+  transition:
+    color 0.18s,
+    background-color 0.18s,
+    border-color 0.18s,
+    box-shadow 0.18s;
 }
-.login .btn {
-  margin-top: 6px;
-  border-radius: 12px;
-  gap: 10px;
+:is(.admin, .login) :is(button, summary, a) {
+  min-height: 44px;
 }
-.loginBack {
+:is(.admin, .login) svg {
+  flex: none;
+  stroke-width: 1.85;
+}
+:is(.admin, .login) :focus-visible,
+.admin .btn.outline:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+:is(.admin, .login) :is(.btn, .staffToggle),
+.staffFilterBar button,
+.removeApplicant {
   display: inline-flex;
+  justify-content: center;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  font-weight: 600;
-}
-.loginBack:hover,
-.loginField button:hover {
-  color: var(--red);
-}
-@media (min-width: 960px) {
-  .login {
-    grid-template-columns: 1fr 1fr;
-    padding: 20px;
-  }
-  .login::before {
-    content: "";
-    place-self: stretch;
-    border-radius: 22px;
-    background: url("/etalase-aksesori.webp") center / cover;
-  }
-}
-.admin {
-  --edge: #e3e5ea;
-  --muted: #626875;
-  --pad: clamp(14px, 1.4vw, 20px);
-  display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
-  background: #f6f7f9;
-  min-height: 100svh;
+  padding: 10px 16px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--red);
+  color: white;
   font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+:is(.admin, .login) .btn svg {
+  width: 17px;
+  height: 17px;
+}
+:is(.admin, .login) .btn:hover {
+  background: var(--warning);
+}
+.admin .btn.outline,
+.admin .staffToggle,
+.staffFilterBar button {
+  border-color: var(--line);
+  background: white;
+  color: var(--ink);
+}
+.admin .btn.outline:hover,
+.admin .staffToggle:hover,
+.staffFilterBar button:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--ring);
+  background: var(--warm);
+}
+.admin .btn.danger,
+.admin .removeApplicant {
+  border-color: #f2c8c9;
+  color: var(--warning);
+  background: white;
+}
+.admin .btn.danger:hover,
+.admin .removeApplicant:hover {
+  border-color: var(--warning);
+  background: #fff1f1;
+}
+:is(.admin, .login) button:active:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+:is(.admin, .login) button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.admin button.btn.outline:disabled {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--soft);
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+.admin form:not([aria-busy="true"]) .eraSpinner,
+.admin form[aria-busy="true"] .btn svg {
+  display: none;
+}
+:is(.admin, .login) label {
+  font-size: 14px;
+  font-weight: 650;
+  min-width: 0;
+}
+.admin :is(input:not([type="checkbox"]), select, textarea),
+.loginField {
+  margin: 6px 0 0;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 1px 2px #44403c06;
+}
+.admin input:is([type="date"], [type="datetime-local"]) {
+  appearance: none;
+  display: block;
+}
+.admin :is(input, select, textarea):focus-visible,
+.loginField:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+:is(.admin, .login) ::placeholder {
+  color: #68635f;
+  opacity: 1;
+}
+.admin .required,
+.login .required,
+.admin [role="alert"] {
+  color: var(--warning);
+}
+.staffField small {
+  margin-top: 6px;
+}
+.admin .staffCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-block: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.admin input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+  margin-top: 2px;
+  flex: none;
+}
+.staffSelect,
+.staffSearch {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+.admin .staffSelect select {
+  appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+.staffSelect svg,
+.staffSearch svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 12px;
+  color: var(--soft);
+  pointer-events: none;
+}
+.staffSearch svg {
+  left: 12px;
+}
+.admin .staffSearch input {
+  padding-left: 38px;
+}
+.staffStatus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  font-weight: 700;
+  line-height: 1.45;
+  font-size: 12px;
+  border-radius: 7px;
+  padding: 4px 9px;
+  color: var(--blue);
+  background: #eff6ff;
+  white-space: nowrap;
+}
+.staffStatus[data-tone="success"] {
+  background: #ecf9f1;
+  color: #14633f;
+}
+.staffStatus[data-tone="danger"] {
+  background: #fff1f1;
+  color: var(--warning);
+}
+.staffStatus[data-tone="quiet"] {
+  background: var(--paper);
+  color: var(--soft);
+}
+.staffStatus[data-tone="pending"] {
+  background: #fff5cf;
+  color: #704f06;
+  box-shadow: inset 0 0 0 1px #f2c94c;
+}
+.admin .actions {
+  margin: 12px 0;
+  gap: 12px;
+}
+.admin h3,
+.login h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.admin h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.admin
+  :is(
+    article,
+    .reportPanel,
+    .staffMetrics,
+    .directoryList,
+    .applicantRow,
+    .line,
+    :where(.staffContent) > details
+  ) {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  box-shadow: var(--shadow);
+  padding: 20px;
+  min-width: 0;
+}
+.admin .staffContent :is(.reportPanel, .directoryList, .staffMetrics) {
+  padding: 0;
+}
+.admin
+  .staffContent
+  > :is(article, details, .line)
+  + :is(article, details, .line),
+.admin .reportPanel + article {
+  margin-top: 16px;
+}
+.admin .flash {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  background: #eff6ff;
+  color: var(--blue);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.flash button,
+.editorHeader button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  border-radius: 10px;
+}
+.flash button:hover,
+.editorHeader button:hover {
+  background: var(--paper);
+}
+/* Navigation */
+.admin {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100svh;
+  background: var(--paper);
 }
 .staffRail {
   position: sticky;
   top: 0;
+  height: 100svh;
   align-self: start;
-  z-index: 3;
-  height: 100dvh;
-  overflow: auto;
+  background: white;
+  border-right: 1px solid var(--line);
+  padding: 24px 16px 12px;
   display: flex;
   flex-direction: column;
-  background: white;
-  border-right: 1px solid var(--edge);
-  padding: 14px 12px;
-}
-.staffBrand,
-.staffRail form,
-.staffRow,
-.staffFilterBar,
-.staffRail button,
-.staffFilterBar button,
-.staffStats span,
-.admin summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.staffBrand,
-.staffRail form,
-.staffRow,
-.staffFilterBar {
-  justify-content: space-between;
+  z-index: 4;
+  overflow: auto;
 }
 .staffBrand {
   padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
-.staffBrand .logo {
-  font-size: 19px;
+:is(.staffBrand, .login) .logo {
+  font-size: 18px;
+  gap: 8px;
 }
-.staffBrand .logo img {
-  width: 48px;
-  margin-left: -7px;
+:is(.staffBrand, .login) .logo img {
+  width: 36px;
+  height: 36px;
+  margin: 0;
 }
-.staffRail .staffToggle,
-.staffRail form button span {
+.admin .staffToggle {
   display: none;
 }
 #staffMenu {
@@ -160,384 +332,711 @@
   display: flex;
   flex-direction: column;
 }
-.staffRail [role="navigation"] {
-  margin: 14px 0 28px;
-  display: grid;
-  gap: 5px;
+#staffMenu [role="navigation"] {
+  flex: 1;
+  padding-bottom: 24px;
 }
-.staffRail button,
-.staffFilterBar button {
-  font-weight: 650;
-  color: #4b5361;
-  padding: 9px 12px;
-  border-radius: 10px;
-}
-.staffRail button:hover,
-.staffFilterBar button:hover,
-.admin summary:hover {
-  color: var(--red);
-}
-.staffRail button[aria-current] {
-  color: white;
-  background: #212837;
-  font-weight: 750;
-}
-.staffRail form {
-  margin-top: auto;
-  border-top: 1px solid var(--edge);
-  padding: 18px 0 0 12px;
-}
-.staffRail small {
-  display: block;
-  color: var(--muted);
-  font-size: 13px;
-}
-.staffContent {
-  width: min(100%, 1180px);
-  margin: 0 auto;
-  padding: 0 clamp(16px, 3vw, 42px) 72px;
-  min-width: 0;
-}
-.staffContent h2 {
-  font-size: clamp(23px, 2.4vw, 29px);
-  margin: 0;
-}
-.staffContent p {
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.staffContent h3 {
-  font-size: 18px;
-  letter-spacing: -0.025em;
-}
-.staffContent article,
-.staffContent > details,
-.staffContent > .line,
-#reportFilters {
-  background: white;
-  border: 1px solid var(--edge);
-  box-shadow: 0 2px 4px #151a2503;
-  border-radius: 15px;
-  margin: 12px 0;
-  padding: var(--pad);
-}
-.staffRail [role="navigation"] p {
+#staffMenu p {
   font-size: 12px;
-  color: #707787;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: var(--soft);
+  padding: 28px 14px 8px;
+}
+#staffMenu button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-radius: 10px;
+  gap: 12px;
+  color: var(--soft);
   font-weight: 650;
-  margin: 14px 12px 6px;
 }
-.staffRail [role="navigation"] button {
+#staffMenu [role="navigation"] button {
   width: 100%;
+  padding: 12px 14px;
+  margin: 2px 0;
 }
-.staffRail [role="navigation"] button:not([aria-current]):hover {
-  background: #f6f7f9;
+#staffMenu button:hover {
+  background: var(--paper);
   color: var(--ink);
 }
-.staffRail form > div {
-  margin-right: auto;
+#staffMenu button[aria-current] {
+  background: var(--warm);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #f2c94c;
+  font-weight: 750;
 }
-.staffRail small {
-  text-transform: none;
-  letter-spacing: 0;
+#staffMenu button[aria-current] svg {
+  color: var(--gold);
+  stroke-width: 2.25;
 }
-.staffTop,
-.staffTop a,
-.reportTools {
+#staffMenu form {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 16px 4px 0;
+  border-top: 1px solid var(--line);
+}
+#staffMenu form > svg {
+  background: var(--warm);
+  color: var(--gold);
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 50%;
+}
+#staffMenu form button {
+  margin-left: auto;
+  justify-content: center;
+  min-width: 44px;
+}
+#staffMenu form button span {
+  display: none;
+}
+.staffContent {
+  width: 100%;
+  max-width: 1120px;
+  padding: 36px clamp(24px, 3.6vw, 56px) 64px;
+  min-width: 0;
+  margin: 0 auto;
 }
 .staffTop,
-.reportTools {
+.reportTools,
+.staffRow,
+.editorHeader,
+.applicantCount {
+  display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 .staffTop {
-  height: 78px;
-  font-size: 13px;
-  color: var(--muted);
+  margin-bottom: 24px;
+  align-items: flex-start;
 }
 .staffTop h2 {
-  color: var(--ink);
+  font-size: 30px;
+  letter-spacing: -0.045em;
+  margin: 0 0 8px;
 }
-.staffTop a {
-  color: #303746;
-  font-weight: 700;
-  min-height: 42px;
-  gap: 6px;
+.staffTop p,
+.admin .staffEmpty p {
+  color: var(--soft);
 }
-.staffTop a:hover {
-  color: var(--red);
+.staffTop a,
+.loginBack,
+.jobApplicants,
+.applicantCount > button:not(.btn),
+.reportReset button {
+  color: var(--blue);
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
 }
-.staffStats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--edge);
-  background: white;
-  border-radius: 16px;
-  margin-bottom: 20px;
-  overflow: hidden;
-  box-shadow: 0 2px 6px #18284105;
+:is(
+  .staffTop a,
+  .loginBack,
+  .jobApplicants,
+  .applicantCount > button:not(.btn),
+  .reportReset button
+):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.staffStats button {
-  --accent: #c51d27;
-  position: relative;
+/* Overview and inbox */
+.admin .staffContent .reportPanel,
+.admin .staffContent .staffMetrics {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+}
+.staffMetrics,
+.staffMetrics > div,
+.staffMetrics strong,
+.staffStats,
+.staffStats button,
+.staffFilterBar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
+}
+.staffMetrics {
+  gap: 12px 28px;
+  flex-wrap: wrap;
+  color: var(--soft);
+  margin-top: -6px;
+}
+.staffMetrics > div {
   gap: 6px;
-  min-width: 0;
-  color: #5d6573;
-  font-weight: 650;
 }
-.staffStats button:nth-child(2) {
-  --accent: #2364b8;
+.staffMetrics strong {
+  gap: 5px;
+  order: -1;
+  font-size: 16px;
+  color: var(--ink);
+  line-height: 1.5;
 }
-.staffStats button:nth-child(3) {
-  --accent: #996000;
-}
-.staffStats button:nth-child(4) {
-  --accent: #087856;
-}
-.staffStats button + button::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 22%;
-  height: 56%;
-  width: 1px;
-  background: var(--edge);
-}
-.staffStats button::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 18%;
-  right: 18%;
-  height: 3px;
-  border-radius: 4px 4px 0 0;
-  background: var(--accent);
-  transform: scaleX(0);
-  transition: transform 0.18s ease-out;
-}
-.staffStats span {
-  gap: 8px;
-}
-.staffStats svg {
-  color: var(--accent);
-}
-.staffStats strong {
-  font-size: 24px;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-  color: #192337;
-  font-variant-numeric: tabular-nums;
-}
-.staffStats button:hover {
-  background: #f9fafb;
-}
-.staffStats button:focus-visible {
-  outline-offset: -4px;
-}
-.staffStats button[aria-pressed="true"] {
-  color: var(--accent);
-  background: linear-gradient(
-    0deg,
-    color-mix(in srgb, var(--accent) 6%, white),
-    white
-  );
-  font-weight: 750;
-}
-.staffStats button[aria-pressed="true"] strong {
-  color: var(--accent);
-}
-.staffStats button[aria-pressed="true"]::after {
-  transform: scaleX(1);
+.staffMetrics svg {
+  color: var(--gold);
 }
 .reportTools {
+  gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  border-bottom: 1px solid #d9d6d3;
 }
-.reportTools h3 span {
-  color: var(--muted);
-  font-size: 14px;
+.staffStats {
+  gap: 24px;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.staffStats button {
+  color: var(--soft);
+  font-weight: 550;
+  gap: 7px;
+  padding: 14px 0;
+  border-bottom: 3px solid transparent;
+}
+.staffStats button:hover {
+  border-color: #d7cfbd;
+}
+.staffStats button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 750;
+  border-color: var(--ring);
+}
+.staffStats strong {
   font-weight: 600;
+  font-size: 13px;
+  color: var(--soft);
 }
-.staffFilterBar button {
-  background: white;
-  border: 1px solid #d9dce1;
+.staffStats button[aria-pressed="true"] strong {
+  color: #765602;
+}
+.staffFilterBar {
   gap: 8px;
-  min-height: 40px;
-}
-.staffFilterBar [aria-expanded="true"] {
-  color: var(--red);
-  border-color: #efb2b6;
+  padding-bottom: 6px;
 }
 .reportReset:not(:empty) {
-  margin-bottom: 12px;
+  padding-top: 8px;
 }
-.reportReset button {
-  color: var(--red);
-  font-weight: 650;
-  padding: 6px 0;
+#reportFilters {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0 20px;
+  color: var(--soft);
 }
-
-.admin details[open] > summary:after {
-  transform: rotate(180deg);
+.gridform {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
 }
-
-.admin .btn {
-  font-size: 14px;
-  min-height: 40px;
-  padding: 8px 14px;
+.reportMeta,
+.reportMeta span,
+.reviewMeta,
+.staffRating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
-.admin .btn.outline {
-  border-color: #d9dce1;
-}
-.staffEmpty {
-  text-align: center;
-}
-.staffEmpty svg {
-  margin: 20px auto 16px;
-  color: #838b99;
-}
-.staffEmpty h3 {
-  margin-bottom: 12px;
-}
-.staffEmpty p {
-  margin-bottom: 18px;
-}
-.staffRow strong {
+.admin .reportMeta,
+.reviewMeta {
+  margin: 6px 0 16px;
+  color: var(--soft);
   font-size: 13px;
-  color: var(--red);
+  gap: 16px;
 }
-.staffRow + p,
-.staffContent article > h3 + p {
-  margin: 3px 0 10px;
+.reportMeta span:first-child {
+  font-weight: 650;
 }
-.staffContent .whitespace-pre-line {
-  font-size: 16px;
+.staffReport .whitespace-pre-line,
+.staffReview p {
+  font-size: 15px;
+  line-height: 1.7;
 }
-.staffContent > details {
+.admin .staffReport {
+  padding-bottom: 8px;
+}
+.admin details {
   padding: 0;
+  border: 0;
 }
 .admin summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   list-style: none;
-  padding: 13px var(--pad);
   font-size: 14px;
-  cursor: pointer;
-  line-height: 1.55;
+  font-weight: 700;
 }
 .admin summary::-webkit-details-marker {
   display: none;
 }
 .admin summary:after {
   content: "";
+  width: 8px;
+  height: 8px;
   flex: none;
-  margin-left: auto;
-  width: 16px;
-  height: 16px;
-  background: center / contain no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23626875' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  transform: rotate(45deg);
+  margin: 0 4px 4px auto;
+  border: solid currentColor;
+  border-width: 0 1.8px 1.8px 0;
+  transition: transform 0.18s;
 }
-.admin summary:has(> svg:first-child) {
-  color: var(--red);
+.admin details[open] > summary:after {
+  transform: rotate(225deg);
+  margin-bottom: -4px;
 }
-.admin article details {
-  margin-top: 13px;
-  padding: 0;
-  border-top: 1px solid var(--edge);
-  border-bottom: 0;
+.admin summary:hover,
+.admin details[open] > summary {
+  color: var(--blue);
 }
-.admin article summary {
-  padding: 11px 0 0;
-  font-size: 14px;
+.staffReport details {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 4px;
 }
-.staffContent > details[open] {
-  padding: 0 var(--pad) var(--pad);
+.admin .reportContact {
+  padding: 12px;
+  background: #eff6ff;
+  border-radius: 10px;
 }
-.staffContent > details[open] > summary {
-  padding-inline: 0;
-  border-bottom: 1px solid var(--edge);
-  margin-bottom: 18px;
-}
-.staffContent form {
+.admin details form {
+  margin: 16px 0;
+  padding-top: 4px;
   gap: 16px;
 }
-.staffContent article form,
-#reportFilters p + div {
-  margin-top: 12px;
-}
-.staffContent form .btn {
+.admin details form .btn {
   justify-self: start;
 }
-.staffContent label {
-  font-size: 14px;
-  min-width: 0;
+.admin details form:has(.staffField),
+.admin .applicantInfo,
+.editorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
-.staffContent :is(input:not([type="checkbox"]), textarea, select) {
-  border-color: #d8dce3;
-  min-width: 0;
-  max-width: 100%;
-  padding: 8px 12px;
-  font-size: 16px;
+.admin details .staffField:has(textarea),
+.admin details form button {
+  grid-column: 1/-1;
 }
-.staffContent :is(input, textarea, select):focus-visible {
-  outline: 2px solid #d9202830;
-  outline-offset: 1px;
-  border-color: var(--red);
-}
-.staffContent input[type="checkbox"] {
-  accent-color: var(--red);
-  width: 16px;
-  height: 16px;
-  vertical-align: middle;
-}
-.staffContent textarea {
-  min-height: 100px;
-  resize: vertical;
-}
-.admin .gridform,
+/* Directory */
+.directoryTools,
 .staffApplicants {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(172px, 24%) auto;
+  gap: 12px;
+  align-items: center;
+  margin: 20px 0 16px;
+}
+.directoryTools:has(.staffSelect:last-child) {
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 24%);
+}
+.admin :is(.directoryTools, .staffApplicants) :is(input, select) {
+  margin: 0;
+  height: 46px;
+}
+.admin .directoryTools .btn,
+.admin .staffApplicants .btn {
+  min-height: 46px;
+}
+.directoryHead,
+.directoryRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 24%) 96px 20px;
   gap: 16px;
-  align-items: end;
+  padding: 16px 20px;
+  text-align: left;
+  width: 100%;
+}
+.directoryHead {
+  border-radius: 16px 16px 0 0;
+  padding-block: 14px;
+  background: var(--warm);
+  font-weight: 700;
+  color: var(--soft);
+  font-size: 13px;
+}
+.directoryList.noPrices :is(.directoryHead, .directoryRow) {
+  grid-template-columns: minmax(0, 1fr) 96px 20px;
+}
+.directoryList.noPrices
+  :is(.directoryHead > span:nth-child(2), .directoryInfo) {
+  display: none;
+}
+.directoryItem {
+  border-top: 1px solid var(--line);
+}
+.directoryRow {
+  min-height: 72px;
+  border-radius: 12px;
+}
+.directoryRow:hover,
+.directoryRow:focus-visible {
+  background: var(--warm);
+}
+.directoryRow > svg {
+  color: var(--soft);
+  transition: transform 0.18s;
+}
+.directoryRow:hover > svg {
+  color: var(--gold);
+}
+.directoryName,
+.directoryInfo,
+.admin .incomplete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.directoryName strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+.directoryName > svg,
+.staffEmpty > svg,
+.directoryInfo svg {
+  color: var(--gold);
+}
+.directoryInfo {
+  gap: 6px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.admin .incomplete {
+  gap: 6px;
+  color: var(--warning);
+  margin-top: 4px;
+}
+.jobApplicants {
+  margin: 0 0 8px 52px;
+  font-size: 13px;
+}
+.reviewList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.admin .staffReview {
+  margin: 0;
+}
+.staffRating {
+  color: var(--ring);
+  gap: 3px;
+}
+.staffReview form {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.admin .staffReview p {
+  margin: 0 0 16px;
+  white-space: pre-line;
+}
+.admin .staffEmpty {
+  padding: 40px 24px;
+  text-align: center;
+}
+.staffEmpty svg {
+  margin: 0 auto 12px;
+}
+.admin .staffEmpty p {
+  max-width: 410px;
+  margin: 8px auto 0;
+}
+.admin .staffEmpty button {
+  margin-top: 20px;
+}
+.staffEmpty button svg {
+  margin: 0;
+}
+.staffApplicants {
+  grid-template-columns: minmax(270px, 1.5fr) minmax(155px, 1fr) minmax(
+      148px,
+      1fr
+    );
+  margin-bottom: 8px;
 }
 .staffApplicants .actions {
   display: contents;
 }
-.staffApplicants .btn {
-  min-height: 42px;
+.applicantCount {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--soft);
+  font-size: 13px;
 }
-.staffContent > .line {
+.applicantRow summary {
+  display: grid;
+  grid-template-columns: 1fr auto 116px auto;
+  gap: 20px;
+}
+.applicantIdentity span,
+.applicantRow time,
+.applicantInfo dt,
+.applicantRow p {
+  display: block;
+  color: var(--soft);
+  font-weight: 500;
+  font-size: 13px;
+}
+.applicantIdentity strong {
+  font-size: 16px;
+}
+.applicantStage > span + span {
+  display: block;
+  color: var(--warning);
+}
+
+.applicantCount .applicantExport {
+  margin-left: auto;
+}
+.candidatePhoto {
+  flex: none;
+  width: 112px;
+}
+.candidatePhoto > button {
+  position: relative;
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+  width: 100%;
+  height: 144px;
+  font-size: 13px;
+}
+.candidatePhoto > button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.candidatePhoto > button svg {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  background: white;
+  border-radius: 6px;
+}
+.candidatePhoto > button:hover svg {
+  color: var(--blue);
+}
+.photoDialog img {
+  max-height: calc(90dvh - 72px);
+  object-fit: contain;
+  width: 100%;
+}
+.applicantBody {
+  display: flex;
+  gap: 24px;
+}
+.admin .applicantInfo {
+  flex: 1;
+  min-width: 0;
+}
+.admin .applicantBody {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  margin-top: 12px;
+}
+.admin .applicantRow form {
+  border-block: 1px solid var(--line);
+  padding: 20px 0;
+}
+.admin .removeApplicant {
+  margin-top: 16px;
+}
+.admin .line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+}
+/* Editors */
+.admin dialog {
+  background: white;
+  color: var(--ink);
+  border-radius: 16px;
+  margin: auto;
+  max-height: 90dvh;
+  border: 1px solid var(--line);
+  padding: 0;
+  width: min(600px, calc(100% - 32px));
+  overscroll-behavior: contain;
+  box-shadow: 0 16px 60px #44403c24;
+}
+.admin dialog::backdrop {
+  background: rgb(68 64 60 / 34%);
+}
+.admin dialog h3 {
+  font-size: 20px;
+}
+.editorHeader,
+.editorFooter {
+  position: sticky;
+  background: white;
+  z-index: 1;
+}
+.editorHeader {
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 16px 12px 24px;
+}
+.admin .staffEditor form {
+  gap: 20px;
+  padding: 20px 24px 0;
+}
+.staffEditor :is(input, textarea, select) {
+  scroll-margin-block: 96px;
+}
+.staffEditor fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.staffEditor fieldset + fieldset {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.staffEditor legend {
+  float: left;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 750;
+}
+.staffEditor textarea {
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+.editorFooter,
+.admin .deleteApplication form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
   flex-wrap: wrap;
 }
-.staffContent details > .actions {
-  flex-wrap: wrap;
-  margin: 20px 0;
+.editorFooter {
+  bottom: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
 }
-.staffContent details > div:not(.actions) {
+.editorError:not(:empty) {
+  width: 100%;
+}
+.editorError:empty {
+  display: none;
+}
+.admin .deleteApplication {
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+}
+.admin .deleteApplication p {
+  margin: 16px 0;
+  color: var(--soft);
+}
+.admin .deleteApplication strong {
+  color: var(--ink);
+}
+/* Login */
+.login {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: var(--warm);
+}
+.loginPanel {
+  width: min(100%, 960px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  background: white;
+  box-shadow: 0 12px 44px #9a720910;
+  border: 1px solid var(--ring);
+  border-radius: 16px;
+  padding: 12px;
+  min-width: 0;
+}
+.loginPanel:before {
+  content: "";
+  align-self: stretch;
+  border-radius: 12px;
+  background: url("/etalase-aksesori.webp") center/cover;
+}
+.login section {
+  min-width: 0;
+  padding: 40px clamp(24px, 4vw, 52px) 28px;
+}
+.login .logo {
+  display: inline-flex;
+}
+.login h1 {
+  font-size: 32px;
+  margin: 32px 0 8px;
+}
+.login p {
+  color: var(--soft);
+}
+.login form {
+  margin: 28px 0 16px;
+  gap: 20px;
+}
+.loginField {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 0 12px;
+}
+.loginField svg {
+  color: var(--soft);
+}
+.login .loginField input {
+  font-size: 16px;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  padding: 0 8px 0 0;
+  height: 46px;
+  margin: 0;
+}
+.loginField input:autofill {
+  box-shadow: inset 0 0 0 80px white;
+}
+.loginField button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+}
+.loginField button:hover svg {
+  color: var(--blue);
+}
+.login .loginField + small[role="alert"] {
+  display: none;
+  color: var(--warning);
   margin-top: 6px;
 }
-.staffContent details > div strong {
-  display: inline-block;
-  min-width: 130px;
+.login .loginField:has(input:user-invalid) + small[role="alert"] {
+  display: block;
 }
-.admin .flash {
-  position: fixed;
-  bottom: 24px;
-  right: 20px;
-  max-width: calc(100% - 40px);
-  z-index: 5;
-  background: #20232b;
-  color: white;
-  border-radius: 12px;
-  padding: 14px 20px;
-  box-shadow: 0 6px 28px #1112;
+.login .btn {
+  margin-top: 4px;
+}
+@media (max-width: 1100px) {
+  .admin {
+    grid-template-columns: 212px minmax(0, 1fr);
+  }
 }
 @media (max-width: 900px) {
   .admin {
@@ -545,716 +1044,376 @@
   }
   .staffRail {
     height: auto;
-    overflow: visible;
-    padding: 0 5%;
+    padding: 0 4%;
     border: 0;
-    border-bottom: 1px solid var(--edge);
-    top: 0;
+    border-bottom: 1px solid var(--line);
+    overflow: visible;
   }
   .staffBrand {
-    height: 56px;
-    padding: 0;
+    padding: 10px 0;
   }
-  .staffBrand .logo {
-    font-size: 17px;
-  }
-  .staffBrand .logo img {
-    width: 43px;
-  }
-  .staffRail .staffToggle {
+  .admin .staffToggle {
     display: flex;
-    gap: 7px;
-    min-height: 44px;
-    font-size: 13px;
-    padding: 0 0 0 10px;
+    padding-inline: 12px;
   }
-  .staffToggle[aria-expanded="true"] {
-    color: var(--red);
-  }
-  #staffMenu:not(.expanded) {
+  #staffMenu {
     display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - 68px);
+    overflow: auto;
+    background: white;
+    padding: 8px 4% 16px;
+    box-shadow: 0 12px 16px #44403c12;
+    border-bottom: 1px solid var(--line);
   }
   #staffMenu.expanded {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 4%;
-    width: min(360px, 92%);
-    max-height: calc(100dvh - 80px);
-    overflow: auto;
-    overscroll-behavior: contain;
-    background: white;
-    padding: 10px;
-    border-radius: 16px;
-    border: 1px solid var(--edge);
-    box-shadow: 0 14px 40px #14243c20;
+    display: block;
   }
-  .staffRail [role="navigation"] {
-    margin: 0 0 8px;
+  #staffMenu [role="navigation"] {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
+    padding: 0 0 12px;
   }
-  .staffRail [role="navigation"] p {
+  #staffMenu [role="navigation"] p {
     display: none;
   }
-  .staffRail [role="navigation"] button {
-    font-size: 13px;
-    gap: 8px;
-    min-height: 44px;
-    padding: 8px;
-  }
-  .staffRail [role="navigation"] button[aria-current] {
-    background: #fff0f1;
-    color: #bc1722;
-  }
-  .staffRail form {
-    padding: 9px 6px 0;
-    gap: 8px;
-  }
-  .staffRail form button {
-    font-size: 13px;
-    gap: 6px;
-    padding: 0;
-    min-height: 44px;
-  }
-  .staffRail form button svg {
-    width: 16px;
-  }
-  .staffRail form button span {
+  #staffMenu form button span {
     display: inline;
   }
-  .staffContent :is(input, textarea, select, summary, button) {
-    scroll-margin-top: 70px;
+  #staffMenu form button {
+    padding: 0 12px;
   }
   .staffContent {
-    padding-inline: 5%;
+    padding: 24px 4% 48px;
   }
-}
-@media (max-width: 560px) {
-  .staffContent h3 {
-    font-size: 16px;
+  .staffTop h2 {
+    font-size: 26px;
   }
-
-  .staffContent form .btn {
-    width: 100%;
-  }
-  .admin summary {
-    font-size: 14px;
-    gap: 8px;
-  }
-  .staffContent input[type="date"] {
-    appearance: none;
-    min-height: 46px;
-  }
-}
-.admin form:not([aria-busy="true"]) .eraSpinner {
-  display: none;
-}
-.admin .flash,
-.staffRating {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.staffRating {
-  color: #b87503;
-  gap: 4px;
-}
-.staffRow [data-status="Ditinjau"] {
-  color: #936005;
-}
-.staffRow [data-status="Selesai"] {
-  color: #148159;
-}
-.staffState,
-.staffMeta {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-}
-.staffMeta {
-  display: block;
-  margin-top: 4px;
-}
-
-.staffContent form[data-action="moderate"] {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  color: var(--muted);
-}
-.staffContent form[data-action="moderate"] button {
-  min-height: 42px;
-}
-@media (min-width: 760px) {
-  .staffContent
-    form:is(
-      [data-action="user"]:not(.line),
-      [data-action="application"],
-      [data-action="branch"]
-    ) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .staffContent
-    form:is([data-action="branch"], [data-action="application"])
-    label:has(textarea),
-  .staffContent form[data-action="branch"] label:has([type="checkbox"]),
-  .staffContent form:not(.line) .btn:not([data-action="moderate"] .btn) {
-    grid-column: 1/-1;
-  }
-  .staffContent form[data-action="branch"] label:has([name="maps"]) {
-    grid-row: 1;
-    grid-column: 2;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .staffContent,
-  .admin details[open] form {
-    animation: staffReveal 0.18s ease-out;
-  }
-  @keyframes staffReveal {
-    from {
-      opacity: 0;
-      transform: translateY(5px);
-    }
-  }
-}
-.staffRow + p {
-  text-wrap: pretty;
-}
-@media (max-width: 560px) {
-  .staffRow + p {
-    font-size: 13px;
-    text-wrap: balance;
-  }
-}
-.staffContent .btn {
-  border-radius: 11px;
-  font-weight: 700;
-}
-.staffContent .btn:not(.outline) {
-  box-shadow: 0 3px 6px #dc202812;
-}
-.staffContent .btn.outline:hover {
-  background: #f6f7fa;
-  color: var(--ink);
-  border-color: #b8becb;
-}
-.staffContent button:active:not(:disabled) {
-  transform: scale(0.98);
-}
-.staffContent form[aria-busy="true"] .btn > svg {
-  display: none;
-}
-.staffSearch {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.staffSearch svg {
-  position: absolute;
-  left: 14px;
-  color: #747d8c;
-  pointer-events: none;
-}
-.staffApplicants .staffSearch input[type="search"] {
-  padding-left: 40px;
-}
-.staffApplicants :is(select, input) {
-  margin-top: 0;
-}
-.staffContent :is(select, input:not([type="checkbox"]), textarea) {
-  border-radius: 11px;
-  min-height: 42px;
-  transition:
-    border-color 0.16s,
-    box-shadow 0.16s;
-}
-.staffSelect {
-  display: block;
-  position: relative;
-  margin-top: 6px;
-  min-width: 0;
-}
-.staffApplicants .staffSelect {
-  margin: 0;
-}
-.staffContent .staffSelect select {
-  margin: 0;
-  appearance: none;
-  background: white;
-  padding-right: 36px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-  cursor: pointer;
-}
-.staffSelect > svg {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  margin-top: -8.5px;
-  pointer-events: none;
-  color: #59657a;
-}
-.staffSelect select:open + svg {
-  transform: rotate(180deg);
-  color: var(--red);
-}
-.staffContent :is(select, input, textarea):hover:not(:focus) {
-  border-color: #a3acba;
-}
-.staffContent label:has(input[type="checkbox"]) {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-.staffContent input[type="checkbox"] {
-  flex: none;
-  width: 19px;
-  height: 19px;
-}
-.staffContent > details {
-  transition: border-color 0.16s;
-}
-.staffContent > details:hover {
-  border-color: #c5cad3;
-}
-.staffContent > details[open] {
-  border-color: #cfd5de;
-  box-shadow: 0 6px 20px #24304308;
-}
-.staffContent summary:after,
-.staffSelect > svg {
-  transition: transform 0.2s;
-}
-.staffContent summary:has(> svg:first-child) {
-  font-weight: 750;
-}
-@supports (appearance: base-select) {
-  .staffContent .staffSelect select,
-  .staffContent select::picker(select) {
-    appearance: base-select;
-  }
-  .staffContent select {
-    display: flex;
-    align-items: center;
-    background-image: none;
-  }
-  .staffContent select::picker-icon {
-    content: none;
-    display: none;
-  }
-  .staffContent select:open {
-    border-color: #d92028;
-    box-shadow: 0 0 0 3px #d9202814;
-  }
-  .staffContent select::picker(select) {
-    border: 1px solid #dfe2e8;
-    border-radius: 13px;
-    padding: 5px;
-    margin-block: 5px;
-    background: white;
-    box-shadow: 0 12px 32px #1420351c;
-    max-height: min(320px, 45dvh);
-    width: anchor-size(width);
-    max-width: 90vw;
-  }
-  .staffContent select option {
-    padding: 8px 11px;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    white-space: normal;
-    font-size: 14px;
-    line-height: 1.45;
-    min-height: 42px;
-  }
-  .staffContent select option:checked {
-    background: #fff2f2;
-    color: #bb1920;
-    font-weight: 700;
-  }
-  .staffContent select option:hover,
-  .staffContent select option:focus-visible {
-    background: #f1f3f6;
-    color: #202838;
-  }
-  .staffContent select option::checkmark {
-    order: 1;
-    margin-left: auto;
-  }
-  .staffContent select {
-    position: relative;
-  }
-}
-@media (min-width: 1150px) {
-  #reportFilters .gridform {
-    grid-template-columns: 1.1fr 1fr 1fr 1.15fr 0.9fr;
-    gap: 12px;
-  }
-  .staffContent :is(select, input:not([type="checkbox"]), textarea) {
-    font-size: 14px;
-  }
-}
-.staffContent > details:not([open]):not(:has(> summary > svg:first-child)) {
-  margin-block: 0;
-}
-.staffContent > details:not([open]):has(+ details:not([open])) {
-  border-radius: 12px 12px 0 0;
-  border-bottom: 0;
-}
-.staffContent
-  > details:not([open]):not(:has(> summary > svg:first-child))
-  + details:not([open]) {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
-.staffContent > details:not([open]):hover {
-  background: #fafbfc;
-}
-.staffContent > details[open] {
-  margin-block: 10px;
-}
-.staffContent > details:has(> summary > svg:first-child) {
-  margin-top: 0;
-  margin-bottom: 12px;
-  border: 0;
-  background: transparent;
-}
-.staffContent > details:has(> summary > svg:first-child) > summary {
-  display: inline-flex;
-  background: #202838;
-  color: white;
-  border-radius: 10px;
-  padding: 10px 14px;
-  gap: 8px;
-  min-height: 42px;
-}
-.staffContent > details:has(> summary > svg:first-child) > summary::after {
-  display: none;
-}
-.staffContent > details[open]:has(> summary > svg:first-child) {
-  background: white;
-  padding: 14px;
-  border: 1px solid var(--edge);
-}
-.staffContent > details[open] > summary > svg:first-child {
-  transform: rotate(45deg);
-}
-.staffContent > p {
-  margin-bottom: 12px;
-}
-
-.staffContent .staffFilterBar {
-  gap: 8px;
-}
-.staffFilterBar button,
-.admin .staffFilterBar .btn {
-  gap: 6px;
-  min-height: 40px;
-  font-size: 13px;
-  padding: 8px 12px;
-  border-radius: 9px;
-}
-.staffFilterBar .btn svg {
-  width: 16px;
-}
-.staffContent .gridform {
-  gap: 12px;
-}
-@media (max-width: 1050px) {
-  .staffStats button {
-    padding: 11px 10px;
-  }
-  .staffStats span {
-    font-size: 13px;
-  }
-}
-@media (max-width: 900px) {
   .staffTop {
-    height: 66px;
+    margin-bottom: 20px;
   }
-}
-@media (max-width: 680px) {
-  .staffStats {
-    margin-bottom: 16px;
-  }
-  .staffStats button {
-    flex-direction: column-reverse;
-    justify-content: center;
-    gap: 5px;
-    padding: 12px 0 13px;
-  }
-  .staffStats span {
-    font-size: 12px;
-  }
-  .staffStats svg,
-  .staffFilterBar .btn span {
-    display: none;
-  }
-  .staffContent .gridform,
-  .staffApplicants {
+
+  .loginPanel {
+    max-width: 440px;
     grid-template-columns: minmax(0, 1fr);
   }
-  .admin #reportFilters .gridform {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+  .loginPanel:before {
+    display: none;
   }
-  #reportFilters label:has(select) {
+  .login section {
+    padding: 24px 20px 12px;
+  }
+}
+@media (max-width: 760px) {
+  .staffApplicants {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .staffApplicants .staffSearch {
     grid-column: 1/-1;
   }
-  #reportFilters label {
+  .directoryList.noPrices .directoryRow,
+  .directoryRow {
+    grid-template-columns: minmax(0, 1fr) auto 18px;
+    gap: 6px 12px;
+    padding: 16px;
+  }
+  .directoryHead {
+    display: none;
+  }
+  .directoryItem:first-of-type,
+  .directoryHead + .directoryItem {
+    border: 0;
+  }
+  .directoryInfo {
+    grid-column: 1;
+    grid-row: 2;
+    padding-left: 32px;
+  }
+  .directoryRow > .staffStatus {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .directoryRow > svg {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .directoryList.noPrices .directoryRow > :is(.staffStatus, svg) {
+    grid-row: 1;
+  }
+  .jobApplicants {
+    margin-left: 48px;
+  }
+  .reviewList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .directoryTools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .directoryTools .staffSearch {
+    grid-column: 1/-1;
+  }
+  .directoryTools .staffSearch:nth-last-child(2) {
+    grid-column: 1/-1;
+  }
+  .directoryTools:has(.staffSelect:last-child) {
+    grid-template-columns: 1fr;
+  }
+  .staffMetrics {
     font-size: 13px;
+    gap: 8px 16px;
   }
-  #reportFilters input[type="date"] {
-    padding-inline: 6px;
-    min-height: 44px;
-  }
-  .staffContent .staffSelect select {
-    padding-left: 10px;
-    padding-right: 28px;
-    min-height: 44px;
-  }
-  .staffSelect > svg {
-    right: 8px;
-  }
-  .staffContent .staffFilterBar button {
-    padding-inline: 10px;
-  }
-  .staffContent .reportTools {
-    gap: 6px;
-  }
-  .staffContent .reportTools h3 {
-    font-size: 15px;
-  }
-  .staffContent .staffRow h3 {
-    font-size: 16px;
-  }
-  .staffContent .whitespace-pre-line {
+  .staffMetrics strong {
     font-size: 14px;
   }
-  .staffContent label {
+  .staffStats {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .staffStats button {
+    font-size: 13px;
+    gap: 5px;
+    padding-block: 10px;
+  }
+  .reportTools {
+    gap: 8px;
+    border-bottom: 0;
+  }
+  .staffFilterBar {
+    width: 100%;
+    justify-content: flex-end;
+    padding-bottom: 0;
+  }
+  .staffFilterBar button:first-child {
+    margin-right: auto;
+  }
+  .admin :is(input:not([type="checkbox"]), textarea, select) {
+    font-size: 16px;
+  }
+  .admin ::placeholder {
+    font-size: 14px;
+  }
+  .admin .btn {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .staffContent {
+    padding: 12px 16px 32px;
+  }
+  .staffRail {
+    padding-inline: 16px;
+  }
+  .staffBrand {
+    padding: 8px 0;
+  }
+  .staffApplicants,
+  .directoryTools {
+    margin-top: 12px;
+    gap: 8px;
+  }
+  .directoryTools {
+    margin-bottom: 12px;
+  }
+  .staffApplicants {
+    margin-bottom: 0;
+  }
+  .staffMetrics {
+    margin-top: 0;
+    line-height: 1.4;
+  }
+  .admin .reportPanel + article {
+    margin-top: 10px;
+  }
+  .admin .applicantRow summary {
+    min-height: 44px;
+  }
+  .admin .applicantInfo,
+  .admin details form:has(.staffField),
+  .editorGrid {
+    gap: 12px;
+  }
+  .admin .staffEditor form {
+    gap: 16px;
+  }
+  .staffEditor fieldset {
+    gap: 12px;
+  }
+  .staffReview form {
+    padding-top: 8px;
+  }
+  .reviewList {
+    gap: 12px;
+  }
+  .login {
+    padding: 16px;
+  }
+  .login section {
+    padding: 16px 8px 4px;
+  }
+  .login h1 {
+    font-size: 28px;
+    margin-top: 24px;
+  }
+  .staffTop {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 12px;
+    margin-bottom: 14px;
+  }
+  .staffTop > div {
+    display: contents;
+  }
+  .staffTop a {
+    grid-column: 2;
+    grid-row: 1;
     font-size: 13px;
   }
-  .staffContent > details > summary {
-    min-height: 48px;
+  .staffTop h2 {
+    margin: 0;
+    font-size: 24px;
+  }
+  .staffTop p {
+    grid-column: 1/-1;
+    font-size: 13px;
+  }
+
+  .applicantCount {
+    gap: 6px;
+    margin: 8px 0 10px;
+  }
+  .admin .applicantBody:has(.candidatePhoto) {
+    display: grid;
+    grid-template-columns: clamp(76px, 22vw, 108px) minmax(0, 1fr);
+    gap: 12px 16px;
+  }
+  .candidatePhoto {
+    grid-row: 1 / 3;
+    width: 100%;
+  }
+  .candidatePhoto > button {
+    height: auto;
+    aspect-ratio: 3/4;
+  }
+  .admin .candidatePhoto + .applicantInfo {
+    display: contents;
+  }
+  .candidatePhoto + .applicantInfo > div:nth-child(n + 3) {
+    grid-column: 1/-1;
+  }
+  .staffStats button {
+    font-size: 12px;
+  }
+  .staffStats strong {
+    font-size: 12px;
+  }
+  .staffMetrics {
+    gap: 8px 14px;
+  }
+  .admin :is(article, .staffContent > details, .line) {
+    padding: 16px;
+  }
+  .admin .staffReport {
+    padding-bottom: 8px;
+  }
+  .admin .reportMeta {
+    gap: 6px 12px;
+  }
+  .admin .gridform,
+  .admin details form:has(.staffField),
+  .admin .applicantInfo,
+  .editorGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin .staffEditor form {
+    padding: 16px 16px 0;
+  }
+  .editorHeader {
+    padding: 8px 12px 8px 16px;
+  }
+  .editorFooter {
+    gap: 8px;
+  }
+  .admin .staffEditor .btn {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .staffApplicants .staffSelect select,
+  .directoryTools .staffSelect select {
+    padding-inline: 10px 30px;
+    font-size: 14px;
+  }
+  .admin .directoryTools button {
+    font-size: 13px;
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .directoryName {
+    align-items: flex-start;
+  }
+  .directoryName > svg {
+    margin-top: 2px;
+  }
+  .directoryInfo,
+  .directoryName small {
+    font-size: 12px;
+  }
+  .directoryRow {
+    gap: 4px 8px;
+    padding: 12px;
+    min-height: 58px;
+  }
+  .directoryRow > .staffStatus {
+    grid-row: 1;
+  }
+  .directoryInfo {
+    grid-column: 1/3;
+  }
+  .directoryName strong {
+    font-size: 14px;
+  }
+  .applicantRow summary {
+    grid-template-columns: 1fr auto 12px;
+    gap: 4px 8px;
+  }
+  .applicantRow summary time {
+    grid-row: 2;
+    grid-column: 1/3;
+  }
+  .jobApplicants {
+    margin-left: 44px;
+  }
+  .admin .staffEmpty {
+    padding: 24px 16px;
+  }
+  .admin .deleteApplication {
+    padding: 18px;
   }
 }
 @media (max-width: 370px) {
-  .staffStats span {
-    font-size: 11px;
-  }
-  .admin .staffFilterBar .btn {
-    font-size: 0;
-    gap: 0;
-    width: 40px;
-  }
-  .admin #reportFilters .gridform {
+  .directoryTools,
+  .staffApplicants {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .admin .staffEditor .btn {
+    flex: 1 0 auto;
+  }
+
+  .staffStats button {
+    gap: 3px;
+  }
+  .staffStats {
+    column-gap: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .admin *,
-  .admin *::after {
-    transition: none;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  #staffMenu.expanded {
-    animation: staffReveal 0.16s ease-out;
-  }
-}
-.reportContact {
-  margin: 14px 0 0;
-}
-.reportContact b {
-  color: var(--ink);
-  user-select: all;
-  white-space: nowrap;
-}
-.staffContent .staffApplicants {
-  grid-template-columns: minmax(0, 1.55fr) repeat(2, minmax(0, 1fr)) auto;
-  gap: 12px;
-  align-items: stretch;
-}
-.staffApplicants .btn {
-  white-space: nowrap;
-  font-size: 13px;
-  gap: 7px;
-}
-.staffApplicants .btn svg {
-  width: 17px;
-}
-.removeApplicant {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #b91c1c;
-  font-size: 14px;
-  font-weight: 650;
-  min-height: 42px;
-  margin-top: 12px;
-}
-.removeApplicant:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.deleteApplication {
-  width: min(410px, calc(100vw - 32px));
-  margin: auto;
-  border: 0;
-  border-radius: 18px;
-  padding: clamp(18px, 5vw, 26px);
-  color: #182132;
-  box-shadow: 0 22px 70px #10182830;
-  overflow-wrap: anywhere;
-}
-.deleteApplication::backdrop {
-  background: rgb(15 23 42 / 46%);
-}
-.deleteApplication p {
-  margin: 14px 0;
-  color: #475569;
-  font-size: 14px;
-  line-height: 1.55;
-}
-.deleteIdentity strong {
-  color: #182132;
-  font-size: 16px;
-}
-.admin .deleteApplication form {
-  display: flex;
-  gap: 10px;
-  margin: 22px 0 0;
-  padding: 0;
-}
-.admin .deleteApplication .btn {
-  flex: 1;
-  min-height: 44px;
-  padding: 10px;
-}
-.applicantCount {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 46px;
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--muted);
-}
-.applicantCount button {
-  color: var(--red);
-  padding: 10px 0;
-}
-.admin .applicantRow summary {
-  display: grid;
-  grid-template-columns:
-    minmax(0, 1fr) minmax(124px, 22%) minmax(110px, 15%)
-    18px;
-  gap: 12px;
-  align-items: center;
-}
-.applicantIdentity {
-  display: grid;
-  gap: 2px;
-}
-.applicantIdentity strong {
-  font-size: 15px;
-  letter-spacing: -0.02em;
-}
-.applicantIdentity span,
-.applicantRow summary time,
-.applicantInfo dt {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-}
-.applicantStage {
-  color: #374861;
-  font-size: 13px;
-  font-weight: 700;
-}
-.applicantStage span {
-  display: block;
-  font-weight: 500;
-}
-.applicantStage[data-status="Baru"] {
-  color: #205ead;
-}
-.applicantStage[data-status="Diterima"] {
-  color: #087856;
-}
-.applicantStage[data-status="Ditolak"] {
-  color: #b81f2a;
-}
-.applicantInfo {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 24px;
-}
-.applicantInfo dd {
-  font-weight: 600;
-  white-space: pre-line;
-}
-.applicantRow form {
-  border-top: 1px solid var(--edge);
-  padding-top: 18px;
-}
-.applicantRow form + p {
-  margin-top: 16px;
-}
-@media (max-width: 1080px) {
-  .staffContent .staffApplicants {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-    gap: 10px;
-  }
-  .staffApplicants .staffSearch {
-    grid-column: 1/-1;
-  }
-}
-@media (max-width: 680px) {
-  .staffContent .staffApplicants {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .staffApplicants .staffSearch {
-    grid-column: 1;
-  }
-  .staffApplicants .btn {
-    grid-area: 1/2;
-    min-height: 44px;
-  }
-  .admin .applicantRow summary {
-    grid-template-columns: minmax(0, 1fr) auto 16px;
-    gap: 2px 10px;
-  }
-  .applicantRow summary time {
-    grid-column: 1;
-    grid-row: 2;
-    font-size: 12px;
-  }
-  .applicantStage,
-  .applicantRow summary::after {
-    grid-row: 1/3;
-  }
-  .applicantStage {
-    grid-column: 2;
-    max-width: 100px;
-  }
-  .applicantRow summary::after {
-    grid-column: 3;
-  }
-  .applicantInfo {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-  .staffContent .applicantRow .actions {
-    gap: 8px;
-  }
-  .applicantRow .actions .btn {
-    flex: 1;
-    padding-inline: 6px;
-    white-space: nowrap;
+  :is(.admin, .login) * {
+    transition: none !important;
   }
 }

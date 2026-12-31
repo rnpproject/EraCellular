@@ -1,0 +1,404 @@
+/* The loader controls when the first view can start. No content waits for JS. */
+@keyframes eraEnter {
+  from {
+    opacity: 0.25;
+    translate: 0 8px;
+  }
+}
+@keyframes eraUnfold {
+  from {
+    opacity: 0.35;
+    translate: 0 -5px;
+  }
+}
+@keyframes eraFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes eraDialogIn {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.99;
+  }
+}
+@keyframes eraConfirm {
+  from {
+    opacity: 0.4;
+    scale: 0.84;
+  }
+  70% {
+    scale: 1.05;
+  }
+}
+:root {
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --control-time: 180ms;
+  --entry-time: 240ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(body:not(:has(> .eraOpening[data-state="loading"])))
+    :is(
+      .hero .intro > *,
+      .inside > h1,
+      .formlayout > div,
+      .jobIntro > div,
+      .loginPanel,
+      .staffContent
+    ),
+  .eraSectionIn {
+    animation: eraEnter var(--entry-time) var(--ease-out) backwards;
+  }
+  .hero .intro h1 {
+    animation-delay: 35ms;
+  }
+  .hero .intro p {
+    animation-delay: 65ms;
+  }
+  .hero .intro .actions {
+    animation-delay: 95ms;
+  }
+  .options button[aria-expanded="true"] svg {
+    transform: translateY(-4px);
+  }
+  .pickStars a:focus-visible svg {
+    transform: scale(1.1);
+  }
+
+  /* Keep controls in place as a user navigates a list or edits a form. */
+  nav.open,
+  #service-menu,
+  #staffMenu.expanded,
+  #reportFilters:not([hidden]),
+  .admin details[open] > :not(summary),
+  .productEntry,
+  .flash,
+  .applicationGrid input[name="education"],
+  .experienceField textarea:not([hidden]) {
+    animation: eraUnfold 190ms var(--ease-out);
+  }
+  .catalogExpanded .productEntry:nth-child(2),
+  .tracker li:nth-child(2) {
+    animation-delay: 25ms;
+  }
+  .catalogExpanded .productEntry:nth-child(3),
+  .tracker li:nth-child(3) {
+    animation-delay: 50ms;
+  }
+  .catalogExpanded .productEntry:nth-child(n + 4),
+  .tracker li:nth-child(n + 4) {
+    animation-delay: 75ms;
+  }
+  .catalogExpanded .productEntry {
+    animation-fill-mode: backwards;
+  }
+
+  .tracker[aria-live] ol li,
+  article[role="status"] > *,
+  .staffEmpty {
+    animation: eraEnter 210ms var(--ease-out) backwards;
+  }
+  article[role="status"] > svg,
+  .tracker .appointment svg,
+  .rating:has(input:checked) svg {
+    animation: eraConfirm var(--entry-time) var(--ease-out);
+  }
+  .admin dialog[open] {
+    animation: eraDialogIn 200ms var(--ease-out);
+  }
+  .admin dialog[open]::backdrop,
+  .candidatePhoto img,
+  .branchMedia > :is(img, iframe),
+  .inside [role="alert"] {
+    animation: eraFade var(--control-time) ease-out;
+  }
+  :is(
+    .btn,
+    .staffToggle,
+    .staffFilterBar button,
+    .removeApplicant,
+    .mapToggle,
+    .floating,
+    .reviewPager button,
+    .applicationFile,
+    .loginField
+  ),
+  :is(.admin, .login)
+    :is(.btn, .staffFilterBar button, .staffToggle, .removeApplicant) {
+    transition:
+      color var(--control-time),
+      background-color var(--control-time),
+      border-color var(--control-time),
+      box-shadow var(--control-time),
+      translate var(--control-time) var(--ease-out),
+      scale 150ms var(--ease-out);
+  }
+  :is(
+      .btn,
+      .plain,
+      .back,
+      .branchControls,
+      .reviewPager,
+      #service-menu,
+      #staffMenu,
+      .staffTop,
+      .jobApplicants,
+      .loginBack,
+      .toTop,
+      .applicationFile,
+      .floating,
+      .mapToggle,
+      .rating,
+      .dismiss,
+      .editorHeader,
+      .flash,
+      .loginField
+    )
+    svg,
+  .logo img,
+  .candidatePhoto img,
+  .branchMedia img,
+  .directoryName > svg {
+    transition:
+      transform var(--control-time) var(--ease-out),
+      translate var(--control-time) var(--ease-out),
+      scale var(--control-time) var(--ease-out),
+      rotate var(--control-time) var(--ease-out),
+      color var(--control-time),
+      fill var(--control-time);
+  }
+  .customerCards figure,
+  .inside > article,
+  .admin .staffReport,
+  .admin .staffReview,
+  .admin .applicantRow {
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .inside
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="file"]),
+      textarea,
+      select
+    ),
+  .branchSearch input {
+    transition:
+      border-color var(--control-time),
+      box-shadow var(--control-time);
+  }
+  :is(
+    a.btn,
+    button.btn:enabled,
+    .mapToggle,
+    .staffToggle,
+    .staffFilterBar button:enabled,
+    .reviewPager button:enabled,
+    .removeApplicant:enabled,
+    .floating
+  ):active {
+    scale: 0.975;
+    transition-duration: 80ms;
+  }
+  :is(
+      .branchControls button,
+      .options button,
+      .directoryRow,
+      #staffMenu button
+    ):active
+    svg {
+    scale: 0.92;
+  }
+}
+
+/* A quiet underline leaves the navigation width and tap targets unchanged. */
+@media (min-width: 911px) {
+  #main-menu > a,
+  .serviceMenu > button {
+    position: relative;
+  }
+  #main-menu > a::after,
+  .serviceMenu > button::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -6px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 0.2s var(--ease-out);
+  }
+  #main-menu > a:focus-visible::after,
+  .serviceMenu > button:is(:focus-visible, [aria-expanded="true"])::after {
+    scale: 1;
+  }
+}
+:is(.formpage, .tracker, .branchSearch)
+  :is(input:not([type="checkbox"], [type="radio"]), textarea):focus-visible {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px #d4a0171a;
+}
+:is(
+  .customerCards figure,
+  .inside > article:has(a.btn),
+  .admin .applicantRow,
+  .admin .staffReview,
+  .admin .staffReport
+):focus-within {
+  border-color: #d7b85e;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .options button:hover {
+    color: var(--gold);
+  }
+  .branchSearch input[type="search"]:hover:not(:focus) {
+    border-color: #bda662;
+  }
+  #main-menu > a:hover::after,
+  .serviceMenu > button:hover::after {
+    scale: 1;
+  }
+  .btn:not(:disabled, .outline, .danger):hover {
+    box-shadow: 0 5px 12px #b30f1626;
+  }
+  .btn.outline:enabled:hover,
+  a.btn.outline:hover,
+  .staffFilterBar button:hover {
+    box-shadow: 0 3px 8px #704c100f;
+  }
+  .floating:hover {
+    box-shadow: 0 8px 20px #118c5040;
+  }
+  .applicationFile:hover > svg,
+  .directoryRow:hover .directoryName > svg,
+  #staffMenu button:not([aria-current]):hover svg {
+    color: var(--gold);
+  }
+  .customerCards figure:has(.moreReview):hover,
+  .inside > article:has(a.btn):hover,
+  .admin :is(.staffReport, .staffReview, .applicantRow):hover {
+    border-color: #dfce9c;
+    box-shadow: 0 4px 14px #5838090a;
+  }
+  .moreReview:hover,
+  .inside .link:hover,
+  .legal a:hover,
+  .foot a:not(.logo):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .inside
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="file"]),
+      textarea,
+      select
+    ):enabled:hover:not(:focus),
+  .admin
+    :is(input:not([type="checkbox"]), textarea, select):enabled:hover:not(
+      :focus
+    ),
+  .loginField:hover:not(:focus-within) {
+    border-color: #bda662;
+  }
+  .reviewPager button:enabled:hover {
+    border-color: var(--red);
+  }
+  .rating:hover svg,
+  .rating:has(~ .rating:hover) svg {
+    fill: currentColor;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .plain:hover svg:last-child,
+  .directoryRow:hover > svg {
+    transform: translateX(3px);
+  }
+  .plain[aria-expanded="true"]:hover svg:last-child,
+  .branchLink:hover svg {
+    transform: translateY(-2px);
+  }
+  .hero .btn:hover svg {
+    transform: translateY(3px);
+  }
+  .options button:hover svg {
+    transform: translateY(-4px);
+  }
+  .pickStars a:hover svg {
+    transform: scale(1.1);
+  }
+  a.btn:hover,
+  button.btn:enabled:hover,
+  .mapToggle:hover,
+  .floating:hover {
+    translate: 0 -2px;
+  }
+  .floating:hover svg {
+    rotate: -7deg;
+    scale: 1.04;
+  }
+  .logo:hover img {
+    scale: 1.06;
+  }
+  .back:hover svg,
+  .loginBack:hover svg,
+  .branchControls > button:first-child:hover svg,
+  .reviewPager button:enabled:first-child:hover svg {
+    translate: -3px 0;
+  }
+  #service-menu a:hover svg,
+  .jobApplicants:hover svg:last-child,
+  .branchControls > button:last-child:hover svg,
+  .reviewPager button:enabled:last-child:hover svg {
+    translate: 3px 0;
+  }
+  .staffTop a:hover svg {
+    translate: 2px -2px;
+  }
+  .toTop:hover svg,
+  .applicationFile:hover > svg {
+    translate: 0 -3px;
+  }
+  .branchMedia:hover img,
+  .candidatePhoto button:hover img {
+    scale: 1.035;
+  }
+  .rating:hover svg {
+    scale: 1.12;
+  }
+  .dismiss:hover svg,
+  .editorHeader button:hover svg,
+  .flash button:hover svg {
+    rotate: 12deg;
+  }
+  .directoryRow:hover .directoryName > svg,
+  #staffMenu button:hover svg {
+    scale: 1.09;
+  }
+  .login form .btn:hover svg,
+  .tracker form .btn:hover svg {
+    translate: 3px 0;
+  }
+  .staffStats button:hover strong {
+    color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+  .eraOpening .eraLoader,
+  .eraLoader,
+  .eraTransition {
+    animation: none;
+  }
+  .eraOpening {
+    animation-duration: 0s;
+  }
+}

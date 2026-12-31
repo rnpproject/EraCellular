@@ -136,12 +136,19 @@
   padding-top: 20px;
 }
 .jobPage legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   float: left;
   width: 100%;
   margin-bottom: 15px;
   font-weight: 750;
   font-size: 17px;
   letter-spacing: -0.02em;
+}
+.jobPage legend svg {
+  flex: none;
+  color: var(--red);
 }
 .applicationGrid {
   display: grid;
@@ -164,12 +171,121 @@
   display: block;
   font-size: 14px;
 }
-.jobPage form :is(input:not([type="checkbox"]), textarea) {
+.jobPage form :is(input:not([type="checkbox"]), textarea, select) {
   border-radius: 10px;
   min-height: 46px;
   padding: 10px 12px;
   max-width: 100%;
   border-color: #dcdde1;
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+.educationPicker,
+.salaryInput {
+  position: relative;
+  display: block;
+}
+.educationPicker svg,
+.salaryInput span {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #535964;
+  right: 14px;
+}
+.jobPage form .educationPicker select {
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+.educationPicker select:invalid {
+  color: #686e79;
+}
+.educationPicker option {
+  color: var(--ink);
+}
+@supports (appearance: base-select) {
+  .jobPage form .educationPicker select,
+  .educationPicker select::picker(select) {
+    appearance: base-select;
+  }
+  .educationPicker select::picker-icon,
+  .educationPicker option:disabled {
+    display: none;
+  }
+  .educationPicker select:open + svg {
+    transform: translateY(-50%) rotate(180deg);
+    color: var(--red);
+  }
+  .educationPicker select::picker(select) {
+    max-height: min(320px, 46dvh);
+    border: 1px solid #e2e4e8;
+    border-radius: 14px;
+    margin-block: 5px;
+    padding: 5px;
+    background: white;
+    box-shadow: 0 12px 30px #16223b1a;
+  }
+  .educationPicker option {
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 15px;
+    min-height: 42px;
+  }
+  .educationPicker option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+  .educationPicker option:is(:hover, :focus-visible) {
+    background: #f4f5f7;
+  }
+  .educationPicker option:checked {
+    color: #bc1821;
+    background: #fff1f1;
+    font-weight: 700;
+  }
+}
+.experienceField {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+.experienceField textarea[hidden] {
+  display: none;
+}
+.jobPage .firstJob,
+.jobPage .technicianSkills label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 550;
+  min-height: 32px;
+  cursor: pointer;
+}
+.jobPage :is(.firstJob, .technicianSkills) input[type="checkbox"] {
+  margin: 0;
+}
+.salaryOptional,
+.salaryInput span {
+  font-weight: 500;
+  font-size: 13px;
+  color: #616875;
+}
+.salaryInput span:first-child {
+  left: 14px;
+  right: auto;
+  font-size: 15px;
+  font-weight: 700;
+}
+.jobPage form .salaryInput input {
+  padding-inline: 44px 88px;
+  font-weight: 650;
 }
 .jobPage input[type="date"] {
   appearance: none;
@@ -178,7 +294,7 @@
   font-size: 14px;
   color: #747782;
 }
-.jobPage :is(input, textarea):focus-visible,
+.jobPage :is(input, textarea, select):focus-visible,
 .jobPage .applicationFile:focus-within {
   outline: 2px solid #da202823;
   outline-offset: 2px;
@@ -318,8 +434,26 @@
   }
 }
 @media (max-width: 560px) {
+  .wrap.jobPage {
+    width: calc(100% - 32px);
+    padding-top: 8px;
+  }
+  .jobIntro h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+  .jobAction {
+    margin-top: 16px;
+    gap: 10px;
+  }
+  .jobColumns {
+    margin-top: 20px;
+  }
+  .jobDescription section {
+    padding-block: 16px;
+  }
   .jobPage #form {
-    padding: 24px 0 12px;
+    padding: 20px 0 12px;
     border: 0;
     border-top: 1px solid var(--line);
     border-radius: 0;
@@ -327,6 +461,13 @@
   }
   .applicationGrid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .jobPage fieldset {
+    padding-top: 16px;
+  }
+  .jobPage legend {
+    margin-bottom: 12px;
   }
   .jobPage .applicationFile {
     gap: 9px;

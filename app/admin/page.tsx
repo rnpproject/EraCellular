@@ -9,16 +9,20 @@ import {
   Trash2,
   Mail,
 } from "lucide-react";
-import {
-  pipeline,
-  Row,
-  reportStages,
-  displayDate,
-  workType,
-} from "../../lib/data";
+import { day, pipeline, Row, reportStages, displayDate } from "../../lib/data";
 import { post, Logo } from "../ui";
-import { csv, download } from "./report";
+import { applicationRows, csv, download } from "./report";
 import "./admin.css";
+import { ApplicantPhoto } from "./applicant-photo";
+import {
+  StaffSelect,
+  Status,
+  SearchField,
+  StaffField,
+  SaveButton,
+  person,
+} from "./controls";
+import { Directory } from "./directory";
 import Loading from "../loading";
 import { Progress } from "../loader";
 import {
@@ -35,14 +39,9 @@ import {
   Download,
   Inbox,
   SlidersHorizontal,
-  ChevronDown,
   Clock3,
-  CircleCheck,
-  ClipboardList,
   Plus,
   ArrowUpRight,
-  Check,
-  Search,
   UserRound,
 } from "lucide-react";
 
@@ -56,16 +55,12 @@ const sections = {
   Pengguna: Users,
 } as const;
 
-function StaffSelect(props: React.ComponentProps<"select">) {
-  return (
-    <span className="staffSelect">
-      <select {...props} />
-      <ChevronDown size={17} strokeWidth={2.1} aria-hidden />
-    </span>
-  );
-}
 const date = (n: number) =>
-  new Date(n).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
+  new Date(n).toLocaleString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 const labels: Row = {
   name: "Nama",
   phone: "WhatsApp",
@@ -77,7 +72,15 @@ const labels: Row = {
   skills: "Keahlian",
   salary: "Gaji yang diharapkan",
 };
-function SelectionStage({ candidate }: { candidate: Row }) {
+function SelectionStage({
+  candidate,
+  children,
+  busy,
+}: {
+  candidate: Row;
+  children: React.ReactNode;
+  busy: boolean;
+}) {
   const [stage, setStage] = useState(candidate.status);
   return (
     <>
@@ -114,6 +117,15 @@ function SelectionStage({ candidate }: { candidate: Row }) {
           disimpan. Catatan internal tetap privat.
         </p>
       )}
+      {children}
+      <SaveButton
+        busy={busy}
+        label={
+          stage === "Ditolak" && candidate.status !== "Ditolak"
+            ? "Tolak lamaran"
+            : "Simpan"
+        }
+      />
     </>
   );
 }
@@ -166,6 +178,7 @@ export default function Admin() {
   function go(x: string) {
     if (menuOpen) dismissMenu();
     select(x);
+    setFilterOpen(false);
     notify("");
     search("");
     filter("");
@@ -195,8 +208,37 @@ export default function Admin() {
     const form = e.currentTarget,
       action = form.dataset.action!,
       f = new FormData(form);
+    if (action === "application" && f.get("status") === "Ditolak") {
+      const a = d?.apps.find((item: Row) => item.id === f.get("id"));
+      if (
+        a &&
+        a.status !== "Ditolak" &&
+        !window.confirm(
+          "Tolak lamaran " +
+            a.name +
+            " untuk posisi " +
+            a.position +
+            "? Pelamar akan melihat hasil Ditolak di halaman pelacakan. Lamaran akan ditandai untuk dihapus setelah 180 hari.",
+        )
+      )
+        return;
+    }
+    if (action === "user" && f.get("id")) {
+      const account = d?.users.find((item: Row) => item.id === f.get("id"));
+      if (
+        account &&
+        !account.disabled &&
+        !window.confirm(
+          "Nonaktifkan akun " +
+            account.name +
+            "? Pengguna ini akan kehilangan akses ke portal staf.",
+        )
+      )
+        return;
+    }
+    const errorBox = form.querySelector<HTMLElement>(".editorError");
+    if (errorBox) errorBox.textContent = "";
     form.setAttribute("aria-busy", "true");
-    if (action === "deleteApplication") deleteDialog.current?.close();
     wait(true);
     notify("");
     try {
@@ -206,6 +248,7 @@ export default function Admin() {
         return;
       }
       await read();
+      form.closest("dialog")?.close();
       if (action === "deleteApplication") {
         notify("Lamaran berhasil dihapus");
         return;
@@ -222,7 +265,18 @@ export default function Admin() {
         refresh((x) => x + 1);
       }
     } catch (err: any) {
-      notify(err.message);
+      if (action === "deleteApplication") deleteDialog.current?.close();
+      const maps = form.querySelector<HTMLTextAreaElement>(
+        "textarea[name=maps]",
+      );
+      if (maps && err.message.includes("Google Maps")) {
+        maps.setCustomValidity(err.message);
+        maps.reportValidity();
+        maps.setCustomValidity("");
+      } else if (errorBox) {
+        errorBox.textContent = err.message;
+        errorBox.scrollIntoView({ block: "nearest" });
+      } else notify(err.message);
     } finally {
       form.removeAttribute("aria-busy");
       wait(false);
@@ -257,9 +311,7 @@ export default function Admin() {
   ) {
     const props = { name, required, defaultValue: data[name] ?? "" };
     return (
-      <label key={name}>
-        {label}
-        {required ? " *" : ""}
+      <StaffField key={name} title={label} required={required}>
         {Array.isArray(type) ? (
           <StaffSelect {...props}>
             {type.map((x) => (
@@ -276,20 +328,11 @@ export default function Admin() {
             maxLength={3000}
           />
         )}
-      </label>
+      </StaffField>
     );
   }
   const hidden = (id: string) => <input type="hidden" name="id" value={id} />;
-  const button = (x = "Simpan") => (
-    <button
-      className={x === "Nonaktifkan" ? "btn outline" : "btn"}
-      disabled={busy}
-    >
-      <span className="eraSpinner" aria-hidden />
-      {x.startsWith("Simpan") && <Check size={17} aria-hidden />}
-      {x}
-    </button>
-  );
+  const button = (label = "Simpan") => <SaveButton busy={busy} label={label} />;
   const info = msg && (
     <div className="flash" role="status">
       {msg}
@@ -303,69 +346,83 @@ export default function Admin() {
     return (
       <main className="login">
         {busy && <Progress label="Memeriksa akun" />}
-        <section aria-labelledby="login-title">
-          <Logo />
-          <h1 id="login-title">Portal Staf</h1>
-          <p>Masuk dengan akun Era Cellular Anda.</p>
-          <form data-action="login" onSubmit={submit}>
-            <div>
-              <label htmlFor="staff-email">Alamat email</label>
-              <div className="loginField">
-                <Mail size={19} aria-hidden />
-                <input
-                  id="staff-email"
-                  name="email"
-                  type="email"
-                  autoComplete="username"
-                  placeholder="Masukkan email"
-                  required
-                />
+        <div className="loginPanel">
+          <section aria-labelledby="login-title">
+            <Logo />
+            <h1 id="login-title">Portal Staf</h1>
+            <p>Masuk dengan akun Era Cellular Anda.</p>
+            <form data-action="login" onSubmit={submit}>
+              <div>
+                <label htmlFor="staff-email">
+                  Alamat email <span className="required">*</span>
+                </label>
+                <div className="loginField">
+                  <Mail size={19} aria-hidden />
+                  <input
+                    id="staff-email"
+                    aria-describedby="loginEmailError"
+                    name="email"
+                    type="email"
+                    autoComplete="username"
+                    placeholder="nama@perusahaan.com"
+                    required
+                  />
+                </div>
+                <small id="loginEmailError" role="alert">
+                  Masukkan alamat email yang lengkap.
+                </small>
               </div>
-            </div>
-            <div>
-              <label htmlFor="staff-password">Kata sandi</label>
-              <div className="loginField">
-                <LockKeyhole size={19} aria-hidden />
-                <input
-                  id="staff-password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="Masukkan kata sandi"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={
-                    showPassword
-                      ? "Sembunyikan kata sandi"
-                      : "Tampilkan kata sandi"
-                  }
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
+              <div>
+                <label htmlFor="staff-password">
+                  Kata sandi <span className="required">*</span>
+                </label>
+                <div className="loginField">
+                  <LockKeyhole size={19} aria-hidden />
+                  <input
+                    id="staff-password"
+                    aria-describedby="loginPasswordError"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    placeholder="Masukkan kata sandi"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={
+                      showPassword
+                        ? "Sembunyikan kata sandi"
+                        : "Tampilkan kata sandi"
+                    }
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+                <small id="loginPasswordError" role="alert">
+                  Masukkan kata sandi Anda.
+                </small>
               </div>
-            </div>
-            {msg && <div role="alert">{msg}</div>}
-            <button type="submit" className="btn" disabled={busy}>
-              {busy ? (
-                <>
-                  <span className="eraSpinner" aria-hidden />
-                  Memeriksa akun…
-                </>
-              ) : (
-                <>
-                  Masuk <ArrowRight aria-hidden />
-                </>
-              )}
-            </button>
-          </form>
-          <a className="loginBack" href="/">
-            <ArrowLeft size={16} aria-hidden />
-            Kembali ke beranda
-          </a>
-        </section>
+              {msg && <div role="alert">{msg}</div>}
+              <button type="submit" className="btn" disabled={busy}>
+                {busy ? (
+                  <>
+                    <span className="eraSpinner" aria-hidden />
+                    Memeriksa akun…
+                  </>
+                ) : (
+                  <>
+                    Masuk <ArrowRight aria-hidden />
+                  </>
+                )}
+              </button>
+            </form>
+            <a className="loginBack" href="/">
+              <ArrowLeft size={16} aria-hidden />
+              Kembali ke beranda
+            </a>
+          </section>
+        </div>
       </main>
     );
 
@@ -399,17 +456,11 @@ export default function Admin() {
   );
   const filters = (list: string[]) => (
     <div className="actions">
-      <div className="staffSearch">
-        <Search size={18} aria-hidden />
-        <input
-          type="search"
-          aria-label="Cari lamaran berdasarkan nama, nomor, atau kode"
-          placeholder="Cari…"
-          title="Cari berdasarkan nama, nomor WhatsApp, atau kode lamaran"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
-      </div>
+      <SearchField
+        value={query}
+        change={search}
+        label="Cari nama, nomor, atau kode"
+      />
       <StaffSelect
         aria-label="Filter status"
         value={stage}
@@ -422,85 +473,6 @@ export default function Admin() {
       </StaffSelect>
     </div>
   );
-  function vacancy(j: Row) {
-    return (
-      <form className="gridform" data-action="job" onSubmit={submit}>
-        {hidden(j.id || "")}
-        {field("title", "Posisi", j, "text", true)}
-        {field("location", "Penempatan", j, "text", true)}
-        {field("type", "Tipe", { ...j, type: workType(j.type) }, [
-          "Penuh waktu",
-          "Paruh waktu",
-          "Magang",
-        ])}
-        {field("status", "Publikasi", j, ["Tutup", "Aktif"])}
-        {field("deadline", "Batas akhir", j, "date", true)}
-        {field("hours", "Jam kerja", j)}
-        {field("description", "Deskripsi", j, "area", true)}
-        {field("requirements", "Kualifikasi", j, "area", true)}
-        {field("tasks", "Tanggung jawab", j, "area")}
-        {field("benefits", "Keuntungan", j, "area")}
-        {field("steps", "Tahap seleksi", j, "area")}
-        {button()}
-      </form>
-    );
-  }
-
-  function product(p: Row) {
-    return (
-      <form data-action="product" onSubmit={submit}>
-        {hidden(p.id || "")}
-        {field("title", "Nama produk", p, "text", true)}
-        {field("description", "Deskripsi", p, "area", true)}
-        {field("promo", "Harga atau promo (opsional)", p)}
-        <label>
-          <input type="checkbox" name="hidden" defaultChecked={p.hidden} />{" "}
-          Sembunyikan dari beranda
-        </label>
-        {button()}
-      </form>
-    );
-  }
-  const knownBranches: Row[] = d.branches.filter((b: Row) => b.name);
-  const nextBranch = d.branches.find((b: Row) => !b.name);
-  function branchForm(b: Row) {
-    return (
-      <form data-action="branch" onSubmit={submit}>
-        {hidden(b.id)}
-        <label>
-          Nama cabang
-          <input required name="name" maxLength={120} defaultValue={b.name} />
-        </label>
-        <label>
-          Alamat lengkap
-          <textarea
-            name="address"
-            rows={2}
-            maxLength={500}
-            defaultValue={b.address}
-          />
-        </label>
-        <label>
-          Tautan Google Maps
-          <input
-            type="url"
-            name="maps"
-            defaultValue={b.maps}
-            placeholder="https://maps.app.goo.gl/…"
-          />
-        </label>
-        <label>
-          <input
-            name="hidden"
-            type="checkbox"
-            defaultChecked={!!b.name && b.hidden}
-          />{" "}
-          Simpan sebagai draf dan sembunyikan dari situs
-        </label>
-        {button(b.name ? "Simpan perubahan" : "Simpan cabang")}
-      </form>
-    );
-  }
   const filtered = !!(branch || from || until || employee || stage);
   function resetFilters() {
     selectBranch("");
@@ -572,162 +544,169 @@ export default function Admin() {
       <main className="staffContent" key={tab}>
         {info}
         <div className="staffTop">
-          <h2>{tab}</h2>
+          <div>
+            <h2>{tab}</h2>
+            <p>
+              {
+                (
+                  {
+                    Kinerja:
+                      "Pantau laporan pelanggan dan tindak lanjut pelayanan.",
+                    Produk: "Kelola produk dan layanan yang tampil di beranda.",
+                    Cabang:
+                      "Periksa alamat dan petunjuk arah untuk setiap cabang.",
+                    Ulasan:
+                      "Tinjau penilaian pelanggan dan kelola ulasan yang tampil di situs.",
+                    Lowongan:
+                      "Kelola posisi, batas lamaran, dan publikasi lowongan.",
+                    Lamaran:
+                      "Pantau berkas pelamar, jadwal, dan hasil seleksi.",
+                    Pengguna: "Kelola akun dan akses portal staf.",
+                  } as Row
+                )[tab]
+              }
+            </p>
+          </div>
           <a href="/" target="_blank" rel="noopener">
             Lihat situs <ArrowUpRight size={16} aria-hidden />
           </a>
         </div>
         {tab === "Kinerja" && (
           <>
-            <div
-              className="staffStats"
-              role="group"
-              aria-label="Filter status laporan"
-            >
-              <button
-                className="staffTotal"
-                aria-pressed={!stage}
-                onClick={() => filter("")}
-              >
-                <span>
-                  <ChartNoAxesColumn size={18} aria-hidden />
-                  Semua
-                </span>
-                <strong>{scopedReports.length}</strong>
-              </button>
-              {reportStages.map((status, i) => {
-                const Icon = [ClipboardList, Clock3, CircleCheck][i];
-                return (
-                  <button
-                    key={status}
-                    aria-pressed={stage === status}
-                    onClick={() => filter(stage === status ? "" : status)}
-                  >
-                    <span>
-                      <Icon size={18} aria-hidden />
-                      {status}
-                    </span>
-                    <strong>
-                      {scopedReports.filter((r) => r.status === status).length}
-                    </strong>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="reportTools">
-              <h3>
-                Laporan <span>({visible.length})</span>
-              </h3>
-              <div className="staffFilterBar">
-                <button
-                  aria-expanded={filterOpen}
-                  aria-controls="reportFilters"
-                  onClick={() => setFilterOpen(!filterOpen)}
+            <section className="reportPanel" aria-label="Ringkasan laporan">
+              <div className="reportTools">
+                <div
+                  className="staffStats"
+                  role="group"
+                  aria-label="Filter status laporan"
                 >
-                  <SlidersHorizontal size={16} /> Filter
-                </button>
-                {!!visible.length && (
+                  {["", ...reportStages].map((status) => (
+                    <button
+                      type="button"
+                      key={status}
+                      aria-pressed={stage === status}
+                      onClick={() => filter(stage === status ? "" : status)}
+                    >
+                      {status || "Semua"}{" "}
+                      <strong>
+                        {status
+                          ? scopedReports.filter((r) => r.status === status)
+                              .length
+                          : scopedReports.length}
+                      </strong>
+                    </button>
+                  ))}
+                </div>
+                <div className="staffFilterBar">
                   <button
-                    className="btn outline"
-                    onClick={() =>
-                      csv(
-                        "kinerja",
-                        visible.map((r) => ({
-                          Cabang: r.branch || "",
-                          "Nama karyawan": r.employee,
-                          "Waktu pelayanan WIB": r.served.replace("T", " "),
-                          Keluhan: r.complaint,
-                          Status: r.status,
-                          Catatan: r.note,
-                          Diterima: date(r.time),
-                        })),
-                      )
-                    }
+                    aria-expanded={filterOpen}
+                    aria-controls="reportFilters"
+                    onClick={() => setFilterOpen(!filterOpen)}
                   >
-                    <Download size={16} /> <span>Unduh</span> CSV
+                    <SlidersHorizontal size={16} /> Filter
                   </button>
+                  {!!visible.length && (
+                    <button
+                      className="btn outline"
+                      onClick={() =>
+                        csv(
+                          "kinerja",
+                          visible.map((r) => ({
+                            Cabang: r.branch || "",
+                            "Nama karyawan": r.employee,
+                            "Waktu pelayanan WIB": r.served.replace("T", " "),
+                            Keluhan: r.complaint,
+                            Status: r.status,
+                            Catatan: r.note,
+                            Diterima: date(r.time),
+                          })),
+                        )
+                      }
+                    >
+                      <Download size={16} /> <span>Unduh</span> CSV
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="reportReset">
+                {(branch || from || until || employee) && (
+                  <button onClick={resetFilters}>Atur ulang filter</button>
                 )}
               </div>
-            </div>
-            <div className="reportReset">
-              {filtered && (
-                <button onClick={resetFilters}>Atur ulang filter</button>
-              )}
-            </div>
-            <div id="reportFilters" hidden={!filterOpen}>
-              <p>Waktu pelayanan dalam WIB</p>
-              <div className="gridform">
-                <label>
-                  Cabang
-                  <StaffSelect
-                    value={branch}
-                    onChange={(e) => {
-                      selectBranch(e.target.value);
-                      selectEmployee("");
-                    }}
-                  >
-                    <option value="">Semua cabang</option>
-                    {Array.from(
-                      new Set<string>(
-                        d.reports.map((r: Row) => r.branch).filter(Boolean),
-                      ),
-                    )
-                      .sort()
-                      .map((name) => (
-                        <option key={name}>{name}</option>
+              <div id="reportFilters" hidden={!filterOpen}>
+                <p>Waktu pelayanan dalam WIB</p>
+                <div className="gridform">
+                  <label>
+                    Cabang
+                    <StaffSelect
+                      value={branch}
+                      onChange={(e) => {
+                        selectBranch(e.target.value);
+                        selectEmployee("");
+                      }}
+                    >
+                      <option value="">Semua cabang</option>
+                      {Array.from(
+                        new Set<string>(
+                          d.reports.map((r: Row) => r.branch).filter(Boolean),
+                        ),
+                      )
+                        .sort()
+                        .map((name) => (
+                          <option key={name}>{name}</option>
+                        ))}
+                    </StaffSelect>
+                  </label>
+                  <label>
+                    Dari tanggal
+                    <input
+                      type="date"
+                      value={from}
+                      max={until}
+                      onChange={(e) => setFrom(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Sampai tanggal
+                    <input
+                      type="date"
+                      value={until}
+                      min={from}
+                      onChange={(e) => setUntil(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Karyawan
+                    <StaffSelect
+                      value={employee}
+                      onChange={(e) => selectEmployee(e.target.value)}
+                    >
+                      <option value="">Semua karyawan</option>
+                      {employee && !counts.has(employee) && (
+                        <option>{employee}</option>
+                      )}
+                      {Array.from(counts).map(([name, count]) => (
+                        <option key={name} value={name}>
+                          {person(name)} ({count})
+                        </option>
                       ))}
-                  </StaffSelect>
-                </label>
-                <label>
-                  Dari tanggal
-                  <input
-                    type="date"
-                    value={from}
-                    max={until}
-                    onChange={(e) => setFrom(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Sampai tanggal
-                  <input
-                    type="date"
-                    value={until}
-                    min={from}
-                    onChange={(e) => setUntil(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Karyawan
-                  <StaffSelect
-                    value={employee}
-                    onChange={(e) => selectEmployee(e.target.value)}
-                  >
-                    <option value="">Semua karyawan</option>
-                    {employee && !counts.has(employee) && (
-                      <option>{employee}</option>
-                    )}
-                    {Array.from(counts).map(([name, count]) => (
-                      <option key={name} value={name}>
-                        {name} ({count})
-                      </option>
-                    ))}
-                  </StaffSelect>
-                </label>
-                <label>
-                  Status
-                  <StaffSelect
-                    value={stage}
-                    onChange={(e) => filter(e.target.value)}
-                  >
-                    <option value="">Semua status</option>
-                    {reportStages.map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
-                  </StaffSelect>
-                </label>
+                    </StaffSelect>
+                  </label>
+                  <label>
+                    Status
+                    <StaffSelect
+                      value={stage}
+                      onChange={(e) => filter(e.target.value)}
+                    >
+                      <option value="">Semua status</option>
+                      {reportStages.map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </StaffSelect>
+                  </label>
+                </div>
               </div>
-            </div>
-
+            </section>
             {!visible.length && (
               <article className="staffEmpty">
                 <Inbox size={32} />
@@ -744,15 +723,23 @@ export default function Admin() {
               </article>
             )}
             {visible.map((r) => (
-              <article key={r.id}>
+              <article className="staffReport" key={r.id}>
                 <div className="staffRow">
-                  <h3>{r.employee}</h3>
-                  <strong data-status={r.status}>{r.status}</strong>
+                  <h3>{person(r.employee)}</h3>
+                  <Status value={r.status} />
                 </div>
-                <p>
-                  {r.branch && r.branch + ", "}
-                  {displayDate(r.served.slice(0, 10))} pukul{" "}
-                  {r.served.slice(11, 16)} WIB
+                <p className="reportMeta">
+                  {r.branch && (
+                    <span>
+                      <MapPin size={15} aria-hidden />
+                      {r.branch}
+                    </span>
+                  )}
+                  <span>
+                    <Clock3 size={15} aria-hidden />
+                    {displayDate(r.served.slice(0, 10))} pukul{" "}
+                    {r.served.slice(11, 16)} WIB
+                  </span>
                 </p>
                 <div className="whitespace-pre-line">{r.complaint}</div>
                 <details>
@@ -773,129 +760,17 @@ export default function Admin() {
             ))}
           </>
         )}
-        {tab === "Cabang" && (
-          <>
-            <p>
-              {knownBranches.filter((b) => !b.hidden).length} dari{" "}
-              {d.branches.length} cabang ditampilkan di situs.
-            </p>
-            {nextBranch && (
-              <details key={"add" + nextBranch.id}>
-                <summary>Tambah Cabang</summary>
-                {branchForm(nextBranch)}
-              </details>
-            )}
-            {knownBranches.map((b) => (
-              <details key={b.id}>
-                <summary>
-                  <span>
-                    {b.name}{" "}
-                    <span className="staffState">
-                      {b.hidden ? "(Draf)" : "(Terbit)"}
-                    </span>
-                  </span>
-                </summary>
-                {branchForm(b)}
-              </details>
-            ))}
-          </>
-        )}
-        {tab === "Produk" && (
-          <>
-            <details>
-              <summary>
-                <Plus size={18} />
-                Tambah produk
-              </summary>
-              {product({})}
-            </details>
-            {d.products.map((p: Row) => (
-              <details key={p.id}>
-                <summary>
-                  {p.title}
-                  {p.hidden ? " (disembunyikan)" : ""}
-                </summary>
-                {product(p)}
-              </details>
-            ))}
-          </>
-        )}
-        {tab === "Ulasan" && (
-          <>
-            {!d.reviews.length && (
-              <article className="staffEmpty">
-                <Star size={30} />
-                <h3>Belum ada ulasan</h3>
-              </article>
-            )}
-            {d.reviews.map((r: Row) => (
-              <article key={r.id}>
-                <div className="staffRow">
-                  <h3>{r.name}</h3>
-                  <span
-                    className="staffRating"
-                    aria-label={r.rating + " dari 5 bintang"}
-                    role="img"
-                  >
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <Star
-                        key={n}
-                        size={16}
-                        fill={n <= r.rating ? "currentColor" : "none"}
-                        aria-hidden
-                      />
-                    ))}
-                  </span>
-                </div>
-                <p>{r.comment}</p>
-                <form data-action="moderate" onSubmit={submit}>
-                  {hidden(r.id)}
-                  <span>{r.status}</span>
-                  <input
-                    type="hidden"
-                    name="status"
-                    value={r.status === "Terbit" ? "Disembunyikan" : "Terbit"}
-                  />
-                  <button className="btn outline" disabled={busy}>
-                    <span className="eraSpinner" aria-hidden />
-                    {r.status === "Terbit" ? (
-                      <>
-                        <EyeOff /> Sembunyikan
-                      </>
-                    ) : (
-                      <>
-                        <Eye /> Terbitkan
-                      </>
-                    )}
-                  </button>
-                </form>
-              </article>
-            ))}
-          </>
-        )}
-        {tab === "Lowongan" && (
-          <>
-            <details>
-              <summary>
-                <Plus size={18} />
-                Tambah lowongan
-              </summary>
-              {vacancy({})}
-            </details>
-            {d.jobs.map((j: Row) => (
-              <details key={j.id}>
-                <summary>
-                  <span>
-                    {j.title}
-                    <span className="staffMeta">
-                      {j.status}, batas lamaran {displayDate(j.deadline)}
-                    </span>
-                  </span>
-                </summary>
-                {vacancy(j)}
-              </details>
-            ))}
-          </>
+        {["Produk", "Cabang", "Lowongan", "Ulasan"].includes(tab) && (
+          <Directory
+            tab={tab}
+            data={d}
+            busy={busy}
+            submit={submit}
+            openApplicants={(id) => {
+              go("Lamaran");
+              position(id);
+            }}
+          />
         )}
         {tab === "Lamaran" && (
           <>
@@ -913,19 +788,6 @@ export default function Admin() {
                   </option>
                 ))}
               </StaffSelect>
-              <button
-                className="btn outline"
-                disabled={!applicants.length}
-                title="Unduh hasil pencarian sebagai CSV"
-                onClick={() =>
-                  csv(
-                    "lamaran",
-                    applicants.map(({ changes, cv, photo, ...a }: Row) => a),
-                  )
-                }
-              >
-                <Download size={16} /> Unduh CSV
-              </button>
             </div>
             <div className="applicantCount">
               <span role="status">
@@ -945,19 +807,49 @@ export default function Admin() {
                   Atur ulang filter
                 </button>
               )}
+              <button
+                className="btn outline applicantExport"
+                disabled={!applicants.length}
+                title="Ekspor hasil pencarian dan filter"
+                onClick={() =>
+                  csv(
+                    "Lamaran Era Cellular " + day(),
+                    applicationRows(applicants),
+                  )
+                }
+              >
+                <Download size={16} />
+                Unduh CSV
+              </button>
             </div>
             {!applicants.length && (
               <article className="staffEmpty">
-                <Files size={30} />
+                <Files size={32} aria-hidden />
                 <h3>
                   {d.apps.length
                     ? "Tidak ada lamaran yang sesuai"
                     : "Belum ada lamaran"}
                 </h3>
+                <p>
+                  {d.apps.length
+                    ? "Coba cari nama lain atau atur ulang filter."
+                    : "Lamaran yang dikirim melalui halaman Karier akan muncul di sini. Periksa lowongan yang sedang dibuka."}
+                </p>
+                {!d.apps.length && (
+                  <button
+                    className="btn outline"
+                    onClick={() => go("Lowongan")}
+                  >
+                    Lihat lowongan <ArrowRight size={16} />
+                  </button>
+                )}
               </article>
             )}
             <dialog
               ref={deleteDialog}
+              onCancel={(e) => {
+                if (busy) e.preventDefault();
+              }}
               className="deleteApplication"
               aria-labelledby="deleteTitle"
               aria-describedby="deleteDescription"
@@ -982,11 +874,17 @@ export default function Admin() {
                     <button
                       className="btn outline"
                       type="button"
+                      disabled={busy}
                       onClick={() => deleteDialog.current?.close()}
                     >
                       Batal
                     </button>
-                    <button className="btn" disabled={busy} type="submit">
+                    <button
+                      className="btn danger"
+                      disabled={busy}
+                      type="submit"
+                    >
+                      <span className="eraSpinner" aria-hidden />
                       Ya, hapus
                     </button>
                   </form>
@@ -997,7 +895,7 @@ export default function Admin() {
               <details className="applicantRow" key={a.id}>
                 <summary>
                   <span className="applicantIdentity">
-                    <strong>{a.name}</strong>
+                    <strong>{person(a.name)}</strong>
                     <span>{a.position}</span>
                   </span>
                   <time dateTime={new Date(a.time).toISOString()}>
@@ -1008,31 +906,40 @@ export default function Admin() {
                       timeZone: "Asia/Jakarta",
                     })}
                   </time>
-                  <span className="applicantStage" data-status={a.status}>
-                    {a.status}
+                  <span className="applicantStage">
+                    <Status value={a.status} />
                     {a.removeAfter && a.removeAfter < Date.now() ? (
                       <span>Perlu dihapus</span>
                     ) : null}
                   </span>
                 </summary>
-                <dl className="applicantInfo">
-                  <div>
-                    <dt>Kode lamaran</dt>
-                    <dd>{a.application}</dd>
-                  </div>
-                  <div>
-                    <dt>Waktu pendaftaran</dt>
-                    <dd>{date(a.time)} WIB</dd>
-                  </div>
-                  {Object.keys(labels)
-                    .filter((k) => k !== "name" && a[k])
-                    .map((k) => (
-                      <div key={k}>
-                        <dt>{labels[k]}</dt>
-                        <dd>{a[k]}</dd>
-                      </div>
-                    ))}
-                </dl>
+                <div className="applicantBody">
+                  {a.photo && <ApplicantPhoto candidate={a} />}
+                  <dl className="applicantInfo">
+                    <div>
+                      <dt>Kode lamaran</dt>
+                      <dd>{a.application}</dd>
+                    </div>
+                    <div>
+                      <dt>Waktu pendaftaran</dt>
+                      <dd>{date(a.time)} WIB</dd>
+                    </div>
+                    {Object.keys(labels)
+                      .filter((k) => k !== "name" && a[k])
+                      .map((k) => (
+                        <div key={k}>
+                          <dt>{labels[k]}</dt>
+                          <dd>
+                            {k === "birth" && /^\d{4}-\d\d-\d\d$/.test(a[k])
+                              ? displayDate(a[k])
+                              : k === "salary" && /^\d+$/.test(a[k])
+                                ? "Rp " + BigInt(a[k]).toLocaleString("id-ID")
+                                : a[k]}
+                          </dd>
+                        </div>
+                      ))}
+                  </dl>
+                </div>
                 <div className="actions">
                   {["cv", "photo"].map(
                     (k) =>
@@ -1050,9 +957,9 @@ export default function Admin() {
                 </div>
                 <form key={rev} data-action="application" onSubmit={submit}>
                   {hidden(a.id)}
-                  <SelectionStage candidate={a} />
-                  {field("note", "Catatan internal", a, "area")}
-                  {button()}
+                  <SelectionStage candidate={a} busy={busy}>
+                    {field("note", "Catatan internal", a, "area")}
+                  </SelectionStage>
                 </form>
                 {a.changes?.map((x: Row) => (
                   <p key={x.time}>

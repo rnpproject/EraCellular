@@ -212,6 +212,11 @@ export async function POST(req: NextRequest) {
       const required = "name city birth education experience skills job";
       const data = fields(required + " salary", required);
       check(
+        !data.salary || /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(data.salary),
+        "Periksa nominal gaji dalam rupiah.",
+      );
+      data.salary = (data.salary || "").replaceAll(".", "");
+      check(
         /^62\d{8,14}$/.test(phone) &&
           /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) &&
           email.length <= 320 &&

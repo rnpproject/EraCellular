@@ -71,6 +71,30 @@ try {
   assert.equal(initial.length, 10);
   assert.equal(initial[8].maps, initial[9].maps);
   await client.goto(base + "/");
+  await client.locator(".eraOpening").waitFor({ state: "detached" });
+  const heroButton = client.locator(".hero .btn");
+  await heroButton.hover();
+  const offset = () =>
+    heroButton.evaluate((el) => getComputedStyle(el).translate);
+  await client.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector(".hero .btn")).translate ===
+      "0px -2px",
+  );
+  await client.mouse.move(0, 0);
+  await client.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector(".hero .btn")).translate ===
+      "none",
+  );
+  await client.emulateMedia({ reducedMotion: "reduce" });
+  await heroButton.hover();
+  assert.equal(await offset(), "none");
+  assert.equal(
+    await heroButton.evaluate((el) => getComputedStyle(el).transitionDuration),
+    "0s",
+  );
+  await client.emulateMedia({ reducedMotion: "no-preference" });
   assert.equal(await client.locator(".branchName").count(), 10);
   for (const [index, b] of initial.entries()) {
     if (index)
@@ -84,15 +108,20 @@ try {
       b.maps,
     );
   }
-  await page.click('summary:has-text("Era Cellular 2 (Terbit)")');
-  await page.fill("details[open] input[name=name]", branch.name);
-  await page.fill("details[open] textarea[name=address]", branch.address);
+  await page
+    .getByRole("button", { name: "Edit Era Cellular 2", exact: true })
+    .click();
+  await page.fill("dialog[open] input[name=name]", branch.name);
+  await page.fill("dialog[open] textarea[name=address]", branch.address);
   await page.fill(
-    "details[open] input[name=maps]",
+    "dialog[open] textarea[name=maps]",
     "https://maps.app.goo.gl/test",
   );
-  await page.click('details[open] button:text-is("Simpan perubahan")');
-  await page.waitForSelector('summary:has-text("Cabang Pengujian (Terbit)")');
+  await page.click('dialog[open] button:text-is("Simpan perubahan")');
+  await page
+    .getByRole("button", { name: "Edit Cabang Pengujian" })
+    .getByText("Tayang")
+    .waitFor();
   await client.goto(base + "/");
   await client.getByRole("button", { name: "Cabang berikutnya" }).click();
   assert.equal(
@@ -159,7 +188,9 @@ try {
     .evaluate((el) => el.scrollIntoView({ block: "center" }));
   const collapse = client.getByRole("button", { name: "Ringkas" });
   const bounds = await collapse.boundingBox();
-  assert(bounds.y >= 70 && bounds.y < 145);
+  const headerHeight = (await client.locator("#navigation").boundingBox())
+    .height;
+  assert(bounds.y >= headerHeight - 1 && bounds.y < headerHeight + 75);
   await collapse.click();
   await client.locator(".options").waitFor({ state: "visible" });
   assert(await client.locator(".productDetails").isHidden());
@@ -227,6 +258,34 @@ try {
   await page.reload();
   await page.locator(".reportContact").locator("..").locator("summary").click();
   await page.getByText("+" + r.whatsapp, { exact: true }).waitFor();
+  await page
+    .locator(".staffStats button")
+    .filter({ hasText: "Selesai" })
+    .click();
+  assert.equal(await page.locator(".staffReport").count(), 1);
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await page
+    .locator("#reportFilters input[type=date]")
+    .first()
+    .fill("2026-01-02");
+  await page.getByText("Tidak ada laporan yang sesuai").waitFor();
+  await page.getByRole("button", { name: "Atur ulang filter" }).click();
+  const report = page
+    .locator(".staffReport")
+    .filter({ hasText: "Keluhan privat" });
+  if (!(await report.locator("form").isVisible()))
+    await report.locator("summary").click();
+  await report.locator("select").selectOption("Ditinjau");
+  await report.locator("textarea").fill("Sedang diperiksa");
+  await report.getByRole("button", { name: "Simpan" }).click();
+  await report
+    .locator(".staffStatus")
+    .filter({ hasText: "Ditinjau" })
+    .waitFor();
+  assert.equal(
+    (await api(page, "read")).reports.find((x) => x.id === r.id).note,
+    "Sedang diperiksa",
+  );
   await page.click('button:text-is("Ulasan")');
   await page.getByRole("button", { name: "Sembunyikan", exact: true }).click();
   await page.getByRole("button", { name: "Terbitkan", exact: true }).waitFor();
@@ -236,11 +295,25 @@ try {
   await page
     .getByRole("button", { name: "Sembunyikan", exact: true })
     .waitFor();
-  await api(page, "product", {
-    id: "data",
-    title: "Produk uji",
-    description: "Simulasi",
-  });
+  await page.click('button:text-is("Produk")');
+  const editor = page.locator("dialog.staffEditor");
+  await page.getByRole("button", { name: "Tambah produk" }).click();
+  await editor.getByRole("button", { name: "Simpan" }).click();
+  await editor.locator(".staffField [role=alert]").first().waitFor();
+  await editor.getByRole("button", { name: "Batal" }).click();
+  await page.locator(".directoryRow").first().click();
+  await editor.locator("[name=title]").fill("Produk uji");
+  await editor.locator("[name=description]").fill("Simulasi");
+  await editor.locator("[name=promo]").fill("1500000");
+  await editor.getByRole("button", { name: "Simpan perubahan" }).click();
+  await page.locator(".directoryRow").getByText("Rp1.500.000").waitFor();
+  await page.locator(".directoryTools input").fill("Produk uji");
+  assert.equal(await page.locator(".directoryRow").count(), 1);
+  await page.click('button:text-is("Lowongan")');
+  await page.getByRole("button", { name: "Tambah lowongan" }).click();
+  await editor.locator("[name=title]").fill("Batal");
+  await editor.getByRole("button", { name: "Batal" }).click();
+  assert.equal((await api(page, "read")).jobs.length, 0);
   await client.reload();
   assert((await client.content()).includes("Review testing"));
   assert((await client.content()).includes("Produk uji"));
@@ -309,8 +382,33 @@ try {
   await client.click(".jobAction a");
   assert.equal(await client.locator("input[name=skill]").count(), 3);
   for (const [name, value] of Object.entries(candidate)) {
+    if (name === "education") {
+      const select = client.locator(".educationPicker select");
+      assert(await select.evaluate((el) => el.validity.valueMissing));
+      await select.selectOption("Lainnya");
+      await client.fill("input[name=education]", "Paket C");
+      await select.selectOption(value);
+      continue;
+    }
     await client.fill("[name=" + name + "]", value);
   }
+  const firstJob = client.getByRole("checkbox", {
+    name: "Belum pernah bekerja",
+  });
+  await firstJob.check();
+  assert.equal(await client.locator("#workHistory").isVisible(), false);
+  await firstJob.uncheck();
+  assert.equal(
+    await client.locator("#workHistory").inputValue(),
+    candidate.experience,
+  );
+  const salary = client.locator("[name=salary]");
+  await salary.pressSequentially("3500000");
+  assert.equal(await salary.inputValue(), "3.500.000");
+  await salary.press("Backspace");
+  assert.equal(await salary.inputValue(), "350.000");
+  await salary.fill("Rp 3.500.000");
+  assert.equal(await salary.inputValue(), "3.500.000");
   await client.setInputFiles("input[name=cv]", attachment);
   await client.getByText("cv.pdf", { exact: true }).waitFor();
   const photoInput = client.locator("input[name=photo]");
@@ -327,7 +425,11 @@ try {
       await client.click("#form button[type=submit], #form button.btn");
       await client.locator(".applicationSuccess strong").waitFor();
     } else {
-      const app = await api(anon, "apply", { ...application, photo });
+      const app = await api(anon, "apply", {
+        ...application,
+        salary: "3.500.000",
+        photo,
+      });
       assert(app.application);
     }
   } finally {
@@ -335,6 +437,8 @@ try {
   }
   const a = (await api(page, "read")).apps[0];
   assert(a.application);
+  assert.equal(a.salary, "3500000");
+  assert.equal(a.education, "SMK");
   assert(a.photo);
 
   await api(anon, "file", { id: a.id }, 401);
@@ -472,6 +576,7 @@ try {
   } finally {
     testStore.close();
   }
+  await api(page, "application", { id: a.id, status: "Screening" });
   await page.reload();
   for (const tab of [
     "Kinerja",
@@ -483,8 +588,40 @@ try {
   ]) {
     await page.click('button:text-is("' + tab + '")');
     await page.waitForSelector('h2:text-is("' + tab + '")');
+    if (tab === "Lowongan") {
+      await page.getByRole("button", { name: "1 pelamar" }).click();
+      assert.equal(await page.getByLabel("Filter posisi").inputValue(), job.id);
+    }
     if (tab === "Lamaran") {
+      const exporting = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Unduh CSV" }).click();
+      const file = await exporting;
+      const rows = readFileSync(await file.path(), "utf8")
+        .trim()
+        .split("\r\n");
+      assert.equal(rows.length, 2);
+      assert.match(rows[0], /^"No";"Nama pelamar";"Posisi";"Status seleksi"/);
+      assert(
+        !/photo|foto|removeAfter|consent|\.pdf|\.png|\.jpg/i.test(
+          rows.join(" "),
+        ),
+      );
+      assert(rows[1].includes("Rp3.500.000"));
+      assert(rows[1].includes(a.application));
+      assert.equal(await page.locator(".candidatePhoto img").count(), 0);
       await page.locator(".applicantRow summary").first().click();
+      await page.getByRole("button", { name: "Perbesar foto Test" }).click();
+      const portrait = page.getByRole("dialog", { name: "Foto Test" });
+      await portrait.locator("img").evaluate((img) => img.decode());
+      await page.keyboard.press("Escape");
+      await portrait.waitFor({ state: "hidden" });
+      for (const width of [360, 430, 1280]) {
+        await page.setViewportSize({ width, height: 850 });
+        assert(
+          await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+          "Overflow detail lamaran " + width,
+        );
+      }
       const form = page.locator("form[data-action=application]").first();
       for (const stage of ["Training", "Interview"]) {
         await form.locator("select[name=status]").selectOption(stage);
@@ -496,6 +633,15 @@ try {
           1,
         );
       }
+      await form.locator("select[name=status]").selectOption("Ditolak");
+      let asked = false;
+      page.once("dialog", async (dialog) => {
+        asked = dialog.message().includes("pelacakan");
+        await dialog.dismiss();
+      });
+      await form.getByRole("button", { name: "Tolak lamaran" }).click();
+      assert(asked);
+      assert.equal((await api(page, "read")).apps[0].status, "Screening");
       await api(anon, "deleteApplication", { id: a.id }, 401);
       await api(page, "deleteApplication", {}, 400);
       const remove = page.getByRole("button", { name: "Hapus lamaran" });
@@ -528,6 +674,51 @@ try {
   await anon.close();
   const storageState = await page.context().storageState();
   await page.context().close();
+  for (const mode of ["no-preference", "reduce"]) {
+    const page = await b.newPage({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: mode,
+    });
+    page.setDefaultTimeout(5000);
+    await page.goto(base + "/");
+    await page.locator(".eraOpening").waitFor({ state: "detached" });
+    const name = (selector) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => getComputedStyle(el).animationName);
+    assert.equal(
+      await name(".hero h1"),
+      mode === "reduce" ? "none" : "eraEnter",
+    );
+    await page.locator(".burger").tap();
+    assert.equal(
+      await name("nav.open"),
+      mode === "reduce" ? "none" : "eraUnfold",
+    );
+    await page.locator(".serviceMenu button").tap();
+    assert.equal(
+      await name("#service-menu"),
+      mode === "reduce" ? "none" : "eraUnfold",
+    );
+    await page.locator(".burger").tap();
+    await page.locator(".locations").evaluate((el) => el.scrollIntoView());
+    await page.waitForTimeout(300);
+    assert.equal(
+      await name(".locations"),
+      mode === "reduce" ? "none" : "eraEnter",
+    );
+    assert.equal(
+      await page
+        .locator(".floating")
+        .evaluate((el) => getComputedStyle(el).translate),
+      "none",
+    );
+    console.log("Touch menu, reveal and hover OK", mode);
+    await page.close();
+  }
   for (const width of [320, 390, 768, 1366]) {
     const page = await b.newPage({
       storageState,
